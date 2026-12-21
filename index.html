@@ -1,72 +1,325 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ertaş Game</title>
-<meta name="description" content="Ertaş Game — bağımsız mobil oyun stüdyosu.">
+<meta name="description" content="Ertaş Game, mobil platformlar için oyun geliştiren bağımsız bir oyun stüdyosudur. DİGOR OKEY 101 ve yapım aşamasındaki oyunlarımız.">
 <link rel="icon" href="eg-logo.webp">
+<meta property="og:title" content="Ertaş Game">
+<meta property="og:description" content="Mobil oyun stüdyosu.">
+<meta property="og:image" content="https://ertasgametm.github.io/eg-logo.webp">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap">
 <style>
-:root{--bg:#0d1a36;--bg2:#13254a;--gold:#e8c06a;--gold2:#b8862a;--ink:#eef3ff;--ink2:#a9b8d6}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:radial-gradient(120% 80% at 50% 0%,#1d3a72 0,var(--bg) 60%) fixed;min-height:100vh}
-main{max-width:920px;margin:0 auto;padding:48px 20px 64px}
-header{text-align:center}
-header img{width:132px;height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
-h1{margin:14px 0 4px;font-size:clamp(30px,6vw,46px);letter-spacing:.14em;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.35)}
-.tag{margin:0;color:var(--ink2);letter-spacing:.06em}
-.rule{width:120px;height:2px;margin:26px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-h2{font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);text-align:center;margin:0 0 18px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.g{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(232,192,106,.35),0 10px 24px rgba(0,0,0,.3)}
-.g .art{height:120px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(0,0,0,.22)}
-.g .art img{max-height:110px;max-width:90%}
-.g .art b{font-size:clamp(20px,2.4vw,26px);letter-spacing:.06em;color:var(--gold);white-space:nowrap}
-.g h3{margin:0;font-size:20px}
-.g p{margin:0;color:var(--ink2);font-size:15px}
-.badge{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px;background:rgba(232,192,106,.16);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(232,192,106,.4)}
-.links{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px}
-a{color:#9fd0ff}
-footer{margin-top:40px;text-align:center;color:var(--ink2);font-size:14px}
-footer a{color:var(--gold)}
+:root{color-scheme:dark;--bg:#0a0a0c;--ink:#f3f1ee;--mut:rgba(243,241,238,.58);--line:rgba(243,241,238,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Inter Tight',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:400;letter-spacing:-.035em;line-height:1.02}
+h1,h2{font-family:'Instrument Serif',Georgia,serif;letter-spacing:-.015em;font-weight:400}
+h1 em,h2 em{font-style:italic}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+@property --a1{syntax:'<color>';inherits:true;initial-value:rgba(170,125,60,.24)}
+@property --a2{syntax:'<color>';inherits:true;initial-value:rgba(80,70,140,.2)}
+body{transition:--a1 1.8s ease,--a2 1.8s ease}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+.bgv{position:fixed;inset:-10%;z-index:0;pointer-events:none;--ax:70%;--ay:46%;background:radial-gradient(36vmax 30vmax at var(--ax) var(--ay),var(--a1),transparent 72%),radial-gradient(30vmax 26vmax at calc(var(--ax) + 9%) calc(var(--ay) + 16%),var(--a2),transparent 72%),radial-gradient(26vmax 22vmax at calc(var(--ax) - 12%) calc(var(--ay) - 12%),var(--a2),transparent 72%);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-2.5%,2%) scale(1.06)}}
+.gr{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.055}
+#ghost{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:grid;align-items:center}
+#ghost span{grid-area:1/1;white-space:nowrap;font:400 clamp(150px,25vw,440px)/1 'Instrument Serif',Georgia,serif;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(243,241,238,.14);opacity:0;transition:opacity 1.2s;transform:translateX(var(--gx,0px));padding-left:8vw}
+#ghost span.on{opacity:1}
+@media(max-width:860px){.bgv{--ax:50%;--ay:28%}#ghost{align-items:start;padding-top:18vh}}
+.split .w{display:inline-block;white-space:nowrap}.split .ch{display:inline-block}
+.js .split:not(.rv) .ch{opacity:0}
+.split.rv .ch{animation:lt 1.1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*38ms)}
+@keyframes lt{from{opacity:0;transform:translateY(.22em);color:transparent;text-shadow:0 0 .32em rgba(243,241,238,.9)}to{opacity:1;transform:none;color:var(--ink);text-shadow:0 0 0 rgba(243,241,238,0)}}
+main,nav,footer{position:relative;z-index:1}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:99px;font:500 15px 'Inter Tight',sans-serif;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .3s,border-color .3s,color .3s}
+.pill:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
+.pill.w{background:var(--ink);color:#111;border-color:var(--ink)}
+.pill.w:hover{background:#fff}
+.pill i{display:inline-block;width:14px;height:14px;position:relative;transition:transform .3s}
+.pill i::before{content:'';position:absolute;inset:6px 0 auto;height:1.5px;background:currentColor}
+.pill i::after{content:'';position:absolute;right:0;top:2.5px;width:8px;height:8px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.pill:hover i{transform:translateX(4px)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.bgv,.split.rv .ch{animation:none}}
 </style>
 </head>
 <body>
+<div class="bgv"></div><div id="ghost" aria-hidden="true"><span data-g="1">Digor Okey</span><span data-g="2">Satranç</span><span data-g="3">Kıraathane</span><span data-g="4">Köy</span></div><canvas id="gl" aria-hidden="true"></canvas><div class="gr" id="gr"></div>
+
+<style>
+nav{position:fixed;inset:0 0 auto;z-index:5}
+nav .in{display:flex;align-items:center;gap:24px;height:76px}
+.lg{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px;letter-spacing:-.01em}
+.lg img{width:26px}
+.nl{display:flex;gap:4px;margin-left:auto;padding:5px;border-radius:99px;border:1px solid var(--line);background:rgba(10,10,12,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nl a{padding:8px 16px;border-radius:99px;font-size:14px;color:var(--mut);transition:color .3s,background .3s}
+.nl a:hover,.nl a.on{color:var(--ink);background:rgba(255,255,255,.08)}
+nav .pill{min-height:42px;padding:0 18px;font-size:14px}
+@media(max-width:860px){.nl{display:none}nav .pill{margin-left:auto}}
+</style>
+<nav><div class="in">
+ <a class="lg" href="#ust"><img src="img/eg.webp" alt="">Ertaş Game</a>
+ <div class="nl" id="nl"><a href="#oyunlar">Oyunlar</a><a href="#haberler">Haberler</a><a href="#hakkinda">Hakkında</a><a href="#iletisim">İletişim</a></div>
+ <a class="pill w" href="#iletisim">Bize ulaşın</a>
+</div></nav>
+
 <main>
- <header>
-  <img src="eg-logo.webp" alt="Ertaş Game logosu">
-  <h1>ERTAŞ GAME</h1>
-  <p class="tag">Bağımsız mobil oyun stüdyosu</p>
- </header>
- <div class="rule"></div>
- <h2>Oyunlarımız</h2>
- <section class="games">
-  <article class="g">
-   <div class="art"><img src="digor.webp" alt="DİGOR OKEY 101"></div>
-   <span class="badge">YAKINDA GOOGLE PLAY'DE</span>
-   <h3>DİGOR OKEY 101</h3>
-   <p>Klasik 101 okey; katlamalı, eşli ve çanak modları, online masalar ve arkadaşlarla oyun.</p>
-   <div class="links"><a href="digor-okey/gizlilik.html">Gizlilik</a><a href="digor-okey/sartlar.html">Kullanım Şartları</a><a href="digor-okey/hesap-silme.html">Hesap Silme</a></div>
-  </article>
-  <article class="g">
-   <div class="art"><b>♞ SATRANÇ OP</b></div>
-   <span class="badge">GELİŞTİRİLİYOR</span>
-   <h3>SATRANÇ OP</h3>
-   <p>Online çok oyunculu satranç oyunu.</p>
-  </article>
-  <article class="g">
-   <div class="art"><b>✦ YENİ PROJE</b></div>
-   <span class="badge">GELİŞTİRİLİYOR</span>
-   <h3>Hikâyeli macera oyunu</h3>
-   <p>Unity ile geliştirilen 2.5D hikâyeli bir oyun.</p>
-  </article>
- </section>
- <footer>
-  <div class="rule"></div>
-  İletişim: <a href="mailto:ertasgametm@gmail.com">ertasgametm@gmail.com</a><br>
-  © 2026 Ertaş Game
- </footer>
+<style>
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(40px,8vh,88px)}
+.hero h1{font-size:clamp(76px,16vw,240px);line-height:.86;letter-spacing:-.025em}
+.hb{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px 48px;margin-top:clamp(22px,3vw,36px);padding-top:clamp(18px,2.4vw,28px);border-top:1px solid var(--line)}
+.hb p{max-width:30em;font-size:clamp(17px,1.5vw,20px);color:var(--mut)}
+.hb p b{color:var(--ink);font-weight:500}
+.sc{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut)}
+.sc span{width:1px;height:44px;background:linear-gradient(var(--ink),transparent);animation:sc 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes sc{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media(max-width:700px){.sc{display:none}}
+@media (prefers-reduced-motion:reduce){.sc span{animation:none}}
+</style>
+<section class="hero in" id="ust" data-s="0">
+ <h1 class="split">Ertaş <em>Game</em></h1>
+ <div class="hb"><p><b>Mobil oyun stüdyosu.</b> Herkesin keyifle oynayabileceği, özenle hazırlanmış oyunlar geliştiriyoruz.</p><div class="sc"><span></span>Oyunlarımızı keşfedin</div></div>
+</section>
+
+<style>
+.gm{min-height:100svh;display:flex;align-items:center}
+.gm .in{width:100%}
+.gx{max-width:500px}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.st::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.st.on{color:var(--ink)}.st.on::before{background:#4fd57a;box-shadow:0 0 0 4px rgba(79,213,122,.15)}
+.gm h2{font-size:clamp(54px,7.8vw,116px);margin:16px 0 18px;line-height:.95}
+.gm p{font-size:clamp(17px,1.4vw,19px);color:var(--mut)}
+.gm .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.sh{margin-top:34px;width:min(100%,420px);border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+.sh img{width:100%;aspect-ratio:2.06;object-fit:cover}
+.gh{padding-top:clamp(80px,12vh,140px)}
+.gh h2{font-size:clamp(44px,5.6vw,72px)}
+@media(max-width:860px){.gm{align-items:flex-end;padding-bottom:10vh;min-height:110svh}.sh{display:none}}
+</style>
+<div class="in gh" id="oyunlar"><h2 class="split">Oyunlarımız</h2></div>
+<section class="gm" data-s="1"><div class="in"><div class="gx">
+ <span class="st on">Google Play’de yayında</span>
+ <h2 class="split">Digor Okey <em>101</em></h2>
+ <p>Klasik 101 okey; bilgisayara karşı, eşli ya da çevrimiçi rakiplerle oynanır. Aylık lig, Oyun Salonu ve dört dil desteği sunar.</p>
+ <div class="ac"><a class="pill w" href="https://play.google.com/store/apps/details?id=com.ertasgame.digorokey">Google Play’den indirin<i></i></a><a class="pill" href="https://ertasgametm.github.io/digor-okey/">Oyunun sitesi</a></div>
+ <div class="sh"><img src="img/ekran_yeni_masa.webp" alt="DİGOR OKEY 101 oyun ekranı" loading="lazy"></div>
+</div></div></section>
+<section class="gm" data-s="2"><div class="in"><div class="gx">
+ <span class="st">Geliştiriliyor</span>
+ <h2 class="split">Satranç <em>OP</em></h2>
+ <p>Farklı tahta temaları ve çevrimiçi eşleşmeyle klasik satranç. Arkadaşlarınızı oda koduyla maça davet edebilirsiniz.</p>
+</div></div></section>
+<section class="gm" data-s="3"><div class="in"><div class="gx">
+ <span class="st">Yakında</span>
+ <h2 class="split">Digor <em>Kıraathanesi</em></h2>
+ <p>Kendi kıraathanenizi işlettiğiniz bir işletme oyunu. Misafirlerinizi ağırlayın, mekânınızı büyütün.</p>
+</div></div></section>
+<section class="gm" data-s="4"><div class="in"><div class="gx">
+ <span class="st">Yakında</span>
+ <h2 class="split">Digor <em>Köyü</em></h2>
+ <p>Köyünüzü kurup büyüttüğünüz bir çiftlik ve yaşam oyunu.</p>
+</div></div></section>
+
+<style>
+.blk{padding-block:clamp(90px,14vh,160px)}
+.blk h2{font-size:clamp(44px,5.6vw,72px)}
+.nw{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--line)}
+.nw a{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px 32px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line);transition:padding .35s}
+.nw a:hover{padding-inline:12px}
+.nw time{font-size:14px;color:var(--mut)}
+.nw b{font-weight:500;font-size:clamp(19px,1.8vw,24px);letter-spacing:-.02em}
+.nw span{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.nw a{grid-template-columns:minmax(0,1fr)}.nw span{display:none}}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px 64px}
+.ab p{font-size:clamp(19px,1.9vw,26px);line-height:1.45;letter-spacing:-.015em}
+.ab p+p{margin-top:18px;font-size:17px;color:var(--mut);letter-spacing:0}
+.tm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:44px;border-top:1px solid var(--line)}
+.tm div{padding:20px 0}
+.tm b{display:block;font-weight:500}.tm span{font-size:14px;color:var(--mut)}
+@media(max-width:860px){.ab{grid-template-columns:1fr}}
+@media(max-width:480px){.tm{grid-template-columns:1fr}.tm div{border-bottom:1px solid var(--line);padding:14px 0}}
+</style>
+<section class="blk in" id="haberler" data-s="5" data-d=".35">
+ <h2 class="split">Haberler</h2>
+ <ul class="nw" id="nw"></ul>
+</section>
+
+<section class="blk in" id="hakkinda" data-s="5" data-d=".35">
+ <div class="ab">
+  <h2 class="split">Hakkında</h2>
+  <div>
+   <p>Ertaş Game, mobil platformlar için oyun geliştiren bağımsız bir oyun stüdyosudur.</p>
+   <p>Stüdyonun ilk oyunu DİGOR OKEY 101 Google Play’de yayındadır. Yapım aşamasında üç yeni oyun bulunmaktadır.</p>
+   <div class="tm"><div><b>Fırat Ertaş</b><span>Kurucu</span></div><div><b>Yasin Ertaş</b></div><div><b>Soner Ertaş</b></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.ct{min-height:90svh;display:flex;flex-direction:column;justify-content:center}
+.ct small{font-size:15px;color:var(--mut)}
+.ml{display:block;margin:18px 0 34px;font-size:clamp(24px,7.2vw,104px);white-space:nowrap;font-weight:500;letter-spacing:-.05em;line-height:1;overflow-wrap:anywhere;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s;padding-bottom:6px;width:fit-content;max-width:100%}
+.ml:hover{background-size:100% 2px}
+.ct .ac{display:flex;flex-wrap:wrap;gap:10px}
+footer .in{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding-block:28px 36px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer span:first-child{margin-right:auto}
+footer a:hover{color:var(--ink)}
+</style>
+<section class="ct in" id="iletisim" data-s="0" data-d=".4">
+ <small>İş birliği, basın ve oyuncu destek talepleri için</small>
+ <a class="ml" href="mailto:ertasgametm@gmail.com">ertasgametm@gmail.com</a>
+ <div class="ac"><a class="pill w" href="mailto:ertasgametm@gmail.com">E-posta gönderin<i></i></a><button class="pill" id="cp" type="button">Adresi kopyala</button></div>
+</section>
 </main>
+<footer><div class="in"><span>© 2026 Ertaş Game</span><a href="https://ertasgametm.github.io/digor-okey/gizlilik.html">Gizlilik Politikası</a><a href="https://ertasgametm.github.io/digor-okey/sartlar.html">Kullanım Şartları</a></div></footer>
+
+<script src="js/three.min.js"></script>
+<script>
+{
+const NEWS=[['Aralık 2026','DİGOR OKEY 101 için 4.28 güncellemesi','Sürüm 4.28'],['Aralık 2026','DİGOR OKEY 101 Kış Güncellemesi','Sürüm 4.26'],['Kasım 2026','DİGOR OKEY 101’e Oyun Salonu eklendi','Güncelleme']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+document.getElementById('nw').innerHTML=NEWS.map(n=>`<li><a href="https://ertasgametm.github.io/digor-okey/"><time>${esc(n[0])}</time><b>${esc(n[1])}</b><span>${esc(n[2])}</span></a></li>`).join('');
+document.getElementById('cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('ertasgametm@gmail.com');b.textContent='Kopyalandı'}catch(_){b.textContent='Kopyalanamadı'}setTimeout(()=>b.textContent='Adresi kopyala',2000)};
+
+const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.documentElement.classList.add('js');
+// film dokusu
+{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.getElementById('gr').style.background=`url(${c.toDataURL()})`}
+// harf harf başlıklar
+const splits=[...document.querySelectorAll('.split')];
+splits.forEach(el=>{el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());let i=0;
+ (function walk(n){[...n.childNodes].forEach(c=>{if(c.nodeType==3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(' ');return}const sp=document.createElement('span');sp.className='w';sp.setAttribute('aria-hidden','true');for(const ch of w){const k=document.createElement('span');k.className='ch';k.style.setProperty('--i',i++);k.textContent=ch;sp.append(k)}f.append(sp)});c.replaceWith(f)}else walk(c)})})(el)});
+const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rv');sio.unobserve(e.target)}}),{threshold:.35});
+splits.forEach(el=>red?el.classList.add('rv'):sio.observe(el));
+// bölüm takibi: renk ışığı, dev yazı, menü
+const AUR={0:['rgba(176,128,58,.24)','rgba(84,70,150,.20)'],1:['rgba(200,62,44,.30)','rgba(120,58,30,.26)'],2:['rgba(70,112,200,.30)','rgba(42,62,120,.26)'],3:['rgba(214,124,48,.30)','rgba(150,52,40,.24)'],4:['rgba(120,172,225,.26)','rgba(70,140,110,.22)'],5:['rgba(110,100,150,.12)','rgba(60,60,90,.10)']};
+const secs=[...document.querySelectorAll('[data-s]')],links=[...document.querySelectorAll('#nl a')],gh=document.getElementById('ghost'),ghs=[...gh.children];
+let onShape=()=>{},lastA=-1;
+function pick(){const m=innerHeight*.5;let best=secs[0];for(const s of secs)if(s.getBoundingClientRect().top<m)best=s;const k=+best.dataset.s;
+ onShape(k,+(best.dataset.d||1));
+ const a=best.dataset.d?5:k;if(a!==lastA){lastA=a;document.body.style.setProperty('--a1',AUR[a][0]);document.body.style.setProperty('--a2',AUR[a][1])}
+ ghs.forEach(g=>g.classList.toggle('on',+g.dataset.g===k&&best.classList.contains('gm')));
+ if(!red){const r=best.getBoundingClientRect(),pr=(m-r.top)/r.height;gh.style.setProperty('--gx',(6-pr*22).toFixed(2)+'vw')}
+ const on=k>=1&&k<=4?'oyunlar':best.id;links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+on))}
+addEventListener('scroll',pick,{passive:true});
+const cv=document.getElementById('gl');let R=null;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true})}catch(e){}
+if(R){
+ const small=innerWidth<700,N=small?9000:16000;
+ R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,.1,100);C.position.set(0,0,11);
+ const rnd=Math.random,col=c=>new THREE.Color(c);
+ // ---- şekil örnekleme ----
+ const tri=new THREE.Triangle();
+ function fromGeo(g,n,c,P,Cl){g=g.index?g.toNonIndexed():g;const p=g.attributes.position.array,T=p.length/9,A=new Float32Array(T);let s=0;
+  for(let i=0;i<T;i++){tri.a.fromArray(p,i*9);tri.b.fromArray(p,i*9+3);tri.c.fromArray(p,i*9+6);s+=tri.getArea();A[i]=s}
+  const cc=col(c);for(let k=0;k<n;k++){const x=rnd()*s;let lo=0,hi=T-1;while(lo<hi){const m=(lo+hi)>>1;if(A[m]<x)lo=m+1;else hi=m}let u=rnd(),v=rnd();if(u+v>1){u=1-u;v=1-v}
+   for(let j=0;j<3;j++){const b=lo*9+j;P.push(p[b]+(p[b+3]-p[b])*u+(p[b+6]-p[b])*v)}const f=.75+rnd()*.25;Cl.push(cc.r*f,cc.g*f,cc.b*f)}}
+ function fromImg(cnv,n,P,Cl,sc,z0,zd,tint){const w=cnv.width,h=cnv.height,dt=cnv.getContext('2d').getImageData(0,0,w,h).data,ok=[];
+  for(let i=0;i<w*h;i++)if(dt[i*4+3]>140)ok.push(i);if(!ok.length)return;const t=tint&&col(tint);
+  for(let k=0;k<n;k++){const i=ok[(rnd()*ok.length)|0],x=i%w,y=(i/w)|0;P.push((x/w-.5)*sc*w/h,(.5-y/h)*sc,z0+(rnd()-.5)*zd);
+   if(t){const f=.8+rnd()*.2;Cl.push(t.r*f,t.g*f,t.b*f)}else{const l=2.1;Cl.push(Math.min(1,dt[i*4]/255*l),Math.min(1,dt[i*4+1]/255*l),Math.min(1,dt[i*4+2]/255*l))}}}
+ const lathe=(pts,seg=48)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg);
+ function fill(P,Cl){while(P.length<N*3){const i=((rnd()*P.length/3)|0)*3;P.push(P[i]+(rnd()-.5)*.02,P[i+1]+(rnd()-.5)*.02,P[i+2]+(rnd()-.5)*.02);Cl.push(Cl[i],Cl[i+1],Cl[i+2])}P.length=N*3;Cl.length=N*3;return{p:new Float32Array(P),c:new Float32Array(Cl)}}
+ const SH=[];
+ function mkLogo(img){const c=document.createElement('canvas');c.width=200;c.height=214;c.getContext('2d').drawImage(img,0,0,200,214);const P=[],Cl=[];
+  fromImg(c,N*.55,P,Cl,3.4,.12,.05);fromImg(c,N*.45,P,Cl,3.4,-.12,.05);return fill(P,Cl)}
+ function mkTile(){const P=[],Cl=[],W=1.7,H=2.4,r=.22,s=new THREE.Shape();
+  s.moveTo(-W/2+r,-H/2);s.lineTo(W/2-r,-H/2);s.quadraticCurveTo(W/2,-H/2,W/2,-H/2+r);s.lineTo(W/2,H/2-r);s.quadraticCurveTo(W/2,H/2,W/2-r,H/2);s.lineTo(-W/2+r,H/2);s.quadraticCurveTo(-W/2,H/2,-W/2,H/2-r);s.lineTo(-W/2,-H/2+r);s.quadraticCurveTo(-W/2,-H/2,-W/2+r,-H/2);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:3,curveSegments:6});g.translate(0,0,-.25);
+  fromGeo(g,N*.72,'#efe8da',P,Cl);
+  const c=document.createElement('canvas');c.width=170;c.height=240;const x=c.getContext('2d');x.fillStyle=x.strokeStyle='#000';x.textAlign='center';x.font='600 120px "Inter Tight",Arial,sans-serif';x.fillText('7',85,140);x.lineWidth=11;x.beginPath();x.arc(85,190,20,0,7);x.stroke();
+  fromImg(c,N*.28,P,Cl,2.4,.32,.02,'#ff5a45');return fill(P,Cl)}
+ function mkKing(){const P=[],Cl=[];
+  const g=lathe([[0,0],[.95,0],[.98,.1],[.85,.2],[.86,.3],[.62,.4],[.5,.55],[.4,1.3],[.34,1.85],[.56,1.95],[.58,2.05],[.38,2.14],[.44,2.45],[.58,2.6],[.5,2.66],[0,2.68]]);g.translate(0,-1.55,0);
+  fromGeo(g,N*.86,'#e6ebf4',P,Cl);
+  const b1=new THREE.BoxGeometry(.14,.5,.14);b1.translate(0,1.38,0);const b2=new THREE.BoxGeometry(.4,.13,.14);b2.translate(0,1.42,0);
+  fromGeo(b1,N*.08,'#ffffff',P,Cl);fromGeo(b2,N*.06,'#ffffff',P,Cl);return fill(P,Cl)}
+ function mkTea(){const P=[],Cl=[];
+  const pr=y=>y<.55?.46-.18*Math.sin(y/.55*Math.PI/2):.28+.26*Math.pow((y-.55)/1.05,1.2);
+  const pts=[[0,0]];for(let i=0;i<=24;i++){const y=1.6*i/24;pts.push([pr(y),y])}
+  const g=lathe(pts);g.translate(0,-.8,0);fromGeo(g,N*.42,'#dbe9ff',P,Cl);
+  const tc=col('#d2603c');for(let k=0;k<N*.3;k++){const y=rnd()*1.2,rr=pr(y)*.93*Math.sqrt(rnd()),a=rnd()*6.283;P.push(Math.cos(a)*rr,y-.8,Math.sin(a)*rr);const f=.6+.4*(y/1.2);Cl.push(tc.r*f,tc.g*f,tc.b*f)}
+  const sc=lathe([[0,-.06],[.9,-.06],[1.15,.02],[1.25,.1],[1.2,.12],[1.08,.06],[.6,.02],[0,.02]],64);sc.translate(0,-.86,0);fromGeo(sc,N*.2,'#ffffff',P,Cl);
+  for(let k=0;k<N*.08;k++){const t=rnd(),y=.9+t*1.3,a=Math.sin(t*9+(k%3))*.12;P.push(a+(k%3-1)*.14,y,(rnd()-.5)*.06);Cl.push(.55*(1-t),.55*(1-t),.6*(1-t))}
+  return fill(P,Cl)}
+ function mkHouse(){const P=[],Cl=[];
+  const wl=new THREE.BoxGeometry(1.6,1.05,1.2);wl.translate(-.35,-.42,0);fromGeo(wl,N*.3,'#efe6d8',P,Cl);
+  const tr=new THREE.Shape();tr.moveTo(-1,0);tr.lineTo(1,0);tr.lineTo(0,.8);tr.lineTo(-1,0);const rf=new THREE.ExtrudeGeometry(tr,{depth:1.4,bevelEnabled:false});rf.translate(-.35,.1,-.7);fromGeo(rf,N*.22,'#d9473a',P,Cl);
+  const ch=new THREE.BoxGeometry(.18,.4,.18);ch.translate(.05,.62,.2);fromGeo(ch,N*.02,'#cfc5b8',P,Cl);
+  const w1=new THREE.PlaneGeometry(.3,.3);w1.translate(-.75,-.32,.61);fromGeo(w1,N*.025,'#ffd27a',P,Cl);const w2=w1.clone();w2.translate(.75,0,0);fromGeo(w2,N*.025,'#ffd27a',P,Cl);
+  const cn=new THREE.ConeGeometry(.5,1.5,24,1,true);cn.translate(1.25,.05,.1);fromGeo(cn,N*.16,'#9cc79a',P,Cl);
+  const tk=new THREE.CylinderGeometry(.07,.09,.35,10,1,true);tk.translate(1.25,-.78,.1);fromGeo(tk,N*.015,'#a8876a',P,Cl);
+  for(let k=0;k<N*.21;k++){const a=rnd()*6.283,rr=Math.sqrt(rnd())*2.3;P.push(Math.cos(a)*rr+.1,-.96,Math.sin(a)*rr);const f=.35+.65*(1-rr/2.3);Cl.push(f,f,f*1.04)}
+  return fill(P,Cl)}
+ function mkRing(){const P=[],Cl=[];for(let k=0;k<N;k++){const t=rnd(),a=rnd()*6.283+t*2.2,rr=1.1+t*1.9+(rnd()-.5)*.25;P.push(Math.cos(a)*rr,(rnd()-.5)*.12*(1+t),Math.sin(a)*rr);const f=(.25+.75*(1-t))*(.6+rnd()*.4),q=rnd()<.04;Cl.push(q?f:f*.92,q?f*.35:f*.94,q?f*.3:f)}return fill(P,Cl)}
+
+ // ---- parçacık sistemi ----
+ const geo=new THREE.BufferGeometry(),F=new Float32Array(N*3),T=new Float32Array(N*3),FC=new Float32Array(N*3),TC=new Float32Array(N*3),RA=new Float32Array(N),SZ=new Float32Array(N);
+ for(let i=0;i<N;i++){RA[i]=rnd();SZ[i]=.55+rnd()*.9;const a=rnd()*6.283,b=Math.acos(2*rnd()-1),r=6+rnd()*4;F[i*3]=r*Math.sin(b)*Math.cos(a);F[i*3+1]=r*Math.cos(b);F[i*3+2]=r*Math.sin(b)*Math.sin(a);T[i*3]=F[i*3];T[i*3+1]=F[i*3+1];T[i*3+2]=F[i*3+2]}
+ geo.setAttribute('position',new THREE.BufferAttribute(T,3));geo.setAttribute('aF',new THREE.BufferAttribute(F,3));geo.setAttribute('aFC',new THREE.BufferAttribute(FC,3));geo.setAttribute('aTC',new THREE.BufferAttribute(TC,3));geo.setAttribute('aR',new THREE.BufferAttribute(RA,1));geo.setAttribute('aS',new THREE.BufferAttribute(SZ,1));
+ const U={uD:{value:1},uT:{value:0},uP:{value:0},uPx:{value:R.getPixelRatio()},uSz:{value:small?2.3:2.6}};
+ const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute vec3 aF,aFC,aTC;attribute float aR,aS;uniform float uT,uP,uPx,uSz,uD;varying vec3 vC;varying float vA;
+  void main(){float t=clamp(uP*1.5-aR*.5,0.,1.);t=t*t*(3.-2.*t);
+   vec3 dir=normalize(vec3(sin(aR*91.),cos(aR*57.),sin(aR*33.+1.)));
+   vec3 p=mix(aF,position,t)+dir*sin(t*3.1416)*(1.2+aR);
+   p+=vec3(sin(uT*.9+aR*40.),cos(uT*.7+aR*30.),sin(uT*.8+aR*20.))*.012;
+   vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+   gl_PointSize=uSz*aS*uPx*(9./-mv.z);vC=mix(aFC,aTC,t)*uD;vA=.55+.45*sin(uT*1.7+aR*60.);}`,
+  fragmentShader:`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC*a*(.55+.45*vA)*.9,1.);}`});
+ const DN=small?320:800,dg=new THREE.BufferGeometry(),DP=new Float32Array(DN*3),DR=new Float32Array(DN);
+ for(let i=0;i<DN;i++){DP[i*3]=(rnd()-.5)*30;DP[i*3+1]=(rnd()-.5)*18;DP[i*3+2]=-20+rnd()*22;DR[i]=rnd()}
+ dg.setAttribute('position',new THREE.BufferAttribute(DP,3));dg.setAttribute('aR',new THREE.BufferAttribute(DR,1));
+ const DU={uT:U.uT,uPx:U.uPx,uSc:{value:0}};
+ const dust=new THREE.Points(dg,new THREE.ShaderMaterial({uniforms:DU,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute float aR;uniform float uT,uPx,uSc;varying float vA;void main(){vec3 p=position;float k=(p.z+20.)/22.;
+   p.y=mod(p.y+uSc*(.4+k*1.6)+uT*.06*(.3+aR)+9.,18.)-9.;p.x+=sin(uT*.2+aR*20.)*.3;
+   vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(1.2+aR*2.2)*uPx*(10./-mv.z);vA=(.25+.75*k)*(.5+.5*sin(uT*.8+aR*40.));}`,
+  fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vec3(1.,.95,.88)*smoothstep(.5,0.,d)*vA*.33,1.);}`}));
+ dust.frustumCulled=false;S.add(dust);
+ const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;const grp=new THREE.Group();grp.add(pts);S.add(grp);
+
+ let cur=-1,want=0,dim=1,wide=true;
+ function morph(k){if(!SH[k]||k===cur)return;
+  const p=geo.attributes.position.array,t0=U.uP.value;
+  for(let i=0;i<N;i++){let t=Math.min(1,Math.max(0,t0*1.5-RA[i]*.5));t=t*t*(3-2*t);for(let j=0;j<3;j++){const q=i*3+j;F[q]=F[q]+(p[q]-F[q])*t;FC[q]=FC[q]+(TC[q]-FC[q])*t}}
+  p.set(SH[k].p);TC.set(SH[k].c);for(const n of ['position','aF','aFC','aTC'])geo.attributes[n].needsUpdate=true;
+  U.uP.value=red?1:0;cur=k}
+ const logo=new Image();logo.src='img/eg.webp';
+ logo.onload=()=>{SH[0]=mkLogo(logo);SH[5]=mkRing();morph(want);
+  const go=()=>{SH[1]=mkTile();SH[2]=mkKing();SH[3]=mkTea();SH[4]=mkHouse();morph(want)};document.fonts?document.fonts.ready.then(go):go()};
+
+ onShape=(k,d)=>{want=k;dim=d;morph(k)};
+
+ function size(){const w=innerWidth,h=innerHeight;wide=w/h>1.05;R.setSize(w,h,false);C.aspect=w/h;
+  if(wide)C.setViewOffset(w,h,-w*.2,0,w,h);else C.setViewOffset(w,h,0,h*.22,w,h);C.position.z=wide?11:16;C.updateProjectionMatrix()}
+ addEventListener('resize',size);size();
+ let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+ const t0=performance.now();let last=t0;
+ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+  U.uT.value=red?0:t;if(U.uP.value<1)U.uP.value=Math.min(1,U.uP.value+dt/1.9);
+  const sp=red?0:Math.sin(t*.35)*.55;
+  grp.rotation.y+=((cur===5?t*.08:sp)+mx*.5-grp.rotation.y)*.05;grp.rotation.x+=((cur===5?.42:cur===4?.18:0)+my*.25-grp.rotation.x)*.05;
+  U.uD.value+=(dim-U.uD.value)*.06;DU.uSc.value=scrollY*.004;dust.position.x+=(-mx*.8-dust.position.x)*.04;dust.position.y+=(my*.5-dust.position.y)*.04;
+  const hy=cur===0&&dim===1?(wide?.95:.15):0,hx=cur===0&&dim===1&&wide?.35:0;grp.position.y+=(hy-grp.position.y)*.05;grp.position.x+=(hx-grp.position.x)*.05;
+  R.render(S,C)}
+ requestAnimationFrame(frame);
+ window.__eg={go:k=>{want=k;morph(k)},U};
+}
+pick();
+}
+</script>
 </body>
 </html>
