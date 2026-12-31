@@ -13,7 +13,7 @@ export const MODELS=[
  {id:'mus65',drift:1,ad:'Ford Mustang 1965',tip:'Klasik kupe',f:'mus65',wx:.741,rl:6200,cyl:8,hl:2.28,w:.90,clr:.16,r:.307,fa:1.464,ra:-1.279,cowl:.92,roof:1.31,wsb:.78,kg:1330,kw:224,vtop:62,gears:5,grip:.97,drive:'r',sway:1.1,renk:1},
  {id:'mustang65',ad:'Ford Mustang 1965 Cabrio',tip:'Klasik üstü açık',f:'mustang',ozel:1,open:1,wx:.755,wxR:.785,rl:5700,cyl:8,hl:2.30,w:.90,clr:.18,r:.296,fa:1.483,ra:-1.235,cowl:.87,roof:1.20,wsb:.72,kg:1310,kw:168,vtop:55,gears:4,grip:.94,drive:'r',sway:1.25,renk:15}].filter(m=>!AC||ACIK.includes(m.id));
 
-export const RENK=[['Beyaz',0xdfe3e6],['Kobalt',0x0b2f8f],['Turkuaz',0x0a6f78],['Alev',0xa3120c],['Sarı',0xd99a08],['Turuncu',0xc24a08],['Gümüş',0x8d949b],['Gece',0x0b0d10],['Zeytin',0x3c4327],['Bordo',0x4a0a12],['Yeşil',0x0c4a33],['Mint',0x6fae9c],['Bej',0xa8977a],['Mor',0x35155e],['Gül',0xb0607a],['Lacivert',0x0a1638],['Gri',0x3f454b],['Bakır',0x8a4420]];
+export const RENK=[['Beyaz',0xdfe3e6],['Kobalt',0x0b2f8f],['Turkuaz',0x0a6f78],['Alev',0xa3120c],['Sarı',0xd99a08],['Turuncu',0xc24a08],['Gümüş',0x8d949b],['Gece',0x0b0d10],['Zeytin',0x3c4327],['Bordo',0x4a0a12],['Yeşil',0x0c4a33],['Mint',0x6fae9c],['Bej',0xa8977a],['Mor',0x35155e],['Gül',0xb0607a],['Lacivert',0x0a1638],['Gri',0x3f454b],['Bakır',0x8a4420],['Kum grisi',0x8f8882]];
 const NEON=[0,0xff2010,0x1050ff,0x18ff50,0xb020ff,0xff8a10,0x30e0ff,0xffffff];
 export const TABS=[
  ['Boya',[['renk','Renk','renk'],['boya','Boya türü',['Metalik','Düz parlak','Mat','Bukalemun','Krom']],['desen','Desen',['Yok','Çift şerit','Tek şerit','Yan şerit','İki renk','Çapraz','Kamuflaj']],['renk2','Desen rengi','renk']]],
@@ -24,7 +24,7 @@ export const TABS=[
  ['Kabin',[['dir','Direksiyon',['Arabaya uygun','Düz (ilk hali)','Yarış, altı düz','Modern spor','Drift','Derin göbekli','Delikli kollu','Açık ahşap','Kiraz ahşap','Klasik ince','Klasik krom']],['kab','Döşeme rengi',['Orijinal','Krem','Siyah','Taba','Bordo','Beyaz','Lacivert']]]],
  ['Plaka',[['plaka','Plaka yazısı','yazi']]]];
 export const secenek=i=>{const S=MODELS[i];return TABS.map(([t,o])=>[t,o.filter(q=>!(S.boyasiz&&t==='Boya')&&!(S.ozel&&['jantRenk','kaliper','cam'].includes(q[0]))&&!(S.f==='mustang'&&q[0]==='boya')&&!((q[0]==='kab'||q[0]==='dir')&&S.kd)&&!(q[0]==='dir'&&AC)&&!(q[0]==='plaka'&&!S.pr&&S.f!=='mustang'))]).filter(t=>t[1].length)};
-export const stock=m=>({m,renk:MODELS[m].renk||0,boya:0,desen:MODELS[m].id==='mus65'?1:0,renk2:0,jantRenk:0,kaliper:0,kamber:0,yuk:2,far:0,cam:0,neon:0,motor:0,fren:0,lastik:0,susp:1,kab:0,dir:0,plaka:'06 EG 101'});
+export const stock=m=>({m,renk:MODELS[m].renk||0,boya:0,desen:MODELS[m].id==='mus65'?1:0,renk2:0,jantRenk:0,kaliper:0,kamber:0,yuk:2,far:0,cam:0,neon:0,motor:0,fren:0,lastik:0,susp:1,kab:0,dir:0,plaka:MODELS[m].plaka||'06 EG 101'});
 
 /* ---------- Dosya okuma ---------- */
 const base=new URL('../m/',import.meta.url).href,TL=new THREE.TextureLoader(),D2=THREE.DoubleSide,TX={},BN={};
@@ -32,7 +32,7 @@ const tex=(f,srgb=1)=>TX[f]||=new Promise((r,j)=>TL.load(base+f,t=>{if(srgb)t.co
 const oku=al;
 const poz=(q,v,mn,sz)=>{const P=new Float32Array(v*3);for(let i=0;i<v;i++)for(let a=0;a<3;a++)P[i*3+a]=mn[a]+q[i*4+a]/65535*sz[a];return new THREE.BufferAttribute(P,3)};
 const by=(b,o,v,T)=>new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new T(b,o,v*4),4),3,0,true);
-function geo({b,O},e){const g=new THREE.BufferGeometry();g.setAttribute('position',poz(new Uint16Array(b,O+e.p,e.v*4),e.v,e.mn,e.sz));{const N=new Int8Array(b,O+e.nn,e.v*4);for(let i=0;i<N.length;i+=4)if(Math.abs(N[i])+Math.abs(N[i+1])+Math.abs(N[i+2])<20)N[i+1]=127}g.setAttribute('normal',by(b,O+e.nn,e.v,Int8Array));if(e.uv!==undefined)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b,O+e.uv,e.v*2),2));
+function geo({b,O},e){const g=new THREE.BufferGeometry();g.setAttribute('position',poz(new Uint16Array(b,O+e.p,e.v*4),e.v,e.mn,e.sz));if(e.oc){const Q=new Int16Array(b,O+e.nn,e.v*2),N=new Float32Array(e.v*3);for(let i=0;i<e.v;i++){let x=Q[i*2]/32767,y=Q[i*2+1]/32767;const z=1-Math.abs(x)-Math.abs(y);if(z<0){const t=x;x=(1-Math.abs(y))*(x>=0?1:-1);y=(1-Math.abs(t))*(y>=0?1:-1)}const l=Math.hypot(x,y,z)||1;N[i*3]=x/l;N[i*3+1]=y/l;N[i*3+2]=z/l}g.setAttribute('normal',new THREE.BufferAttribute(N,3))}else{{const N=new Int8Array(b,O+e.nn,e.v*4);for(let i=0;i<N.length;i+=4)if(Math.abs(N[i])+Math.abs(N[i+1])+Math.abs(N[i+2])<20)N[i+1]=127}g.setAttribute('normal',by(b,O+e.nn,e.v,Int8Array));}if(e.uv!==undefined)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b,O+e.uv,e.v*2),2));
   if(e.col!==undefined){const c=new Uint8Array(b,O+e.col,e.v*4),f=new Float32Array(e.v*3);for(let i=0;i<e.v;i++)for(let a=0;a<3;a++)f[i*3+a]=Math.pow(c[i*4+a]/255,2.2);g.setAttribute('color',new THREE.BufferAttribute(f,3));g.setAttribute('rm',by(b,O+e.rm,e.v,Uint8Array))}g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,O+e.ix,e.i),1));return g}
 const HAM={};const ham=f=>HAM[f]||=oku(f+'.bin').catch(e=>{delete HAM[f];throw e});
 /* kaplamalar araba dosyasının içinde: çöz, tuvale çiz, doku yap */
@@ -70,7 +70,7 @@ const RIMC=[null,[.03,.03,.033],[.12,.125,.135],[.55,.36,.10],[.72,.73,.74],[.30
 const GL=[null,[.14,0x0a0f12],[.80,0x040506],[.62,0x123a66]];
 const shTex=canvasTex(128,256,(g,w,h)=>{g.filter='blur(13px)';g.fillStyle='rgba(0,0,0,.95)';g.beginPath();g.roundRect(24,24,w-48,h-48,22);g.fill()});
 const shM=new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false,fog:false,color:0,polygonOffset:true,polygonOffsetFactor:-2});
-const plateTex=t=>canvasTex(256,56,(g,w,h)=>{g.fillStyle='#e8e9e6';g.fillRect(0,0,w,h);g.fillStyle='#16389a';g.fillRect(0,0,24,h);g.fillStyle='#111';g.font='700 45px "Saira Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2+12,h/2+3,w-34)});
+const plateTex=t=>canvasTex(512,112,(g,w,h)=>{g.fillStyle='#e8e9e6';g.fillRect(0,0,w,h);g.fillStyle='#16389a';g.fillRect(0,0,46,h);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f2f4f6';g.font='700 30px "Saira Condensed",Arial,sans-serif';g.fillText('TR',23,h*.72);g.fillStyle='#111';g.font='700 96px "Saira Condensed","Arial Narrow",sans-serif';g.fillText(t,w/2+23,h/2+7,w-76)});
 export const TRU={lamp:{value:1}};
 
 /* ---------- Model kurulumları: hepsi aynı arayüzü döndürür {g gövde, w tekerlek, cal, st direksiyon, boya(cfg), ic(on)} ---------- */

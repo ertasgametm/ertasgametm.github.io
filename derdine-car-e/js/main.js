@@ -21,6 +21,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const eski=load('yh2-ayar',{kon:0,has:1});
 const set=load('dc-ayar',{kon:eski.kon,has:eski.has,yrd:1,vit:0,oto:0,kam:0,sar:1,hiz:1,kal:0,mot:2,efe:2,ick:0,dhas:2,s7:0});set.ick??=0;if(!set.s7)Object.assign(set,{s7:1,yrd:1,vit:0,kam:0,hiz:1,sar:1,dhas:2});
 const own=load('dc-garaj2',{cur:0,c:{}}),rs=load('dc-yaris',{yer:0,saat:0,trf:1,mod:0,tur:1,zor:1,rak:3,hava:1,omod:0,mes:1,mev:0,akis:0,bas:1}),rec=load('yh2-rekor',{});
+if(!own.pd){own.pd=1;for(const k in own.c){const q=own.c[k];if(q.plaka&&(q.plaka.length<3||q.plaka==='06 EG 101'))delete q.plaka}} // eski sürüm plakanın yalnız ilk harfini saklıyordu
 const cfg=i=>{const k=MODELS[i].id;return own.c[k]=Object.assign(stock(i),own.c[k]||{},{m:i})};
 own.cur=clamp(own.cur|0,0,MODELS.length-1);
 
@@ -63,7 +64,7 @@ function drawGar(){const c=cfg(own.cur),m=MODELS[own.cur];$('gname').replaceChil
   else{const gs=TB[tab][1];$('ggrp').replaceChildren(...gs.map((g,i)=>{const b=el('button',{textContent:g[1],onclick(){grp=i;drawGar();if(KF[g[0]]!==undefined){orb.auto=false;orb.ta=KF[g[0]]}}});press(b,i===grp);return b}));
     const[k,,v]=gs[grp];
     if(v==='renk')$('gval').replaceChildren(...RENK.map((r,i)=>{const b=el('button',{className:'sw',ariaLabel:r[0],onclick(){c[k]=i;put()}});b.style.background='#'+new THREE.Color(r[1]).lerp(new THREE.Color(0xffffff),.05).getHexString();press(b,c[k]===i);return b}));
-    else if(v==='yazi'){const f=el('input',{id:'plk',value:c.plaka,maxLength:11,ariaLabel:'Plaka yazısı',autocomplete:'off'});f.oninput=()=>{c.plaka=f.value.toLocaleUpperCase('tr').trim()||'06 EG 101';put(true)};$('gval').replaceChildren(f)}
+    else if(v==='yazi'){const f=el('input',{id:'plk',value:c.plaka,maxLength:11,ariaLabel:'Plaka yazısı',autocomplete:'off',spellcheck:false,enterKeyHint:'done'});f.setAttribute('autocorrect','off');f.setAttribute('autocapitalize','characters');f.oninput=()=>{cfg(own.cur).plaka=f.value.toLocaleUpperCase('tr').replace(/\s+/g,' ').trim()||stock(own.cur).plaka;put(true)};f.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();f.blur()}};f.onblur=()=>{f.value=cfg(own.cur).plaka;scrollTo(0,0)};$('gval').replaceChildren(f)}
     else $('gval').replaceChildren(...v.map((t,i)=>{const b=el('button',{textContent:t,onclick(){c[k]=i;put()}});press(b,c[k]===i);return b}))}
   const q=tune(m,c,true),a=Math.min(q.P*.8/q.m/14,q.mu*G*.9),bars=[['Son hız',(q.top-40)/56],['Hızlanma',(a-2.5)/7],['Yol tutuş',(q.mu-.62)/.44],['Fren',(q.brake*q.mu-.62)/.74]];
   $('gst').replaceChildren(...bars.map(([t,x])=>{const b=el('b');b.style.width=clamp(x,.06,1)*100+'%';return el('div',{},t,el('i',{},b))}),el('p',{textContent:`${Math.round(q.P/735.5)} beygir, ${m.kg} kg, ${{f:'önden çekiş',r:'arkadan itiş',a:'dört çeker'}[m.drive]}${m.drift?'. Drift yapabilir':''}`}));
