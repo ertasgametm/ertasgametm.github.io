@@ -1,0 +1,50 @@
+import * as THREE from 'three';
+import {al} from './yukle.js';
+/* Dışarıdan görünen sürücü: iskelet her arabanın koltuğuna ve direksiyonuna göre oturur */
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* koltuğun dip köşesi [y, z, yaslanma derecesi] */
+const KOL={rs7:[0.41,0.08,24],a8:[0.44,0.03,19],e92:[0.33,-0.18,20],g80:[0.35,-0.22,15],e36:[0.38,-0.18,21],stw:[0.28,-0.18,18],gtr:[0.30,0.06,24],mus65:[0.44,-0.22,20],ltd:[0.41,0.02,15],raptor:[0.89,0.39,22],bri:[0.88,-0.10,20],g63:[0.88,-0.08,18],a45:[0.41,-0.44,15],e190:[0.42,-0.14,12],e50:[0.39,-0.05,10],v6:[0.45,-0.47,24],eqc:[0.52,-0.25,12],gt3:[0.23,-0.63,22],cos:[0.36,-0.19,20],uno:[0.45,-0.31,8],spi:[0.32,-0.31,14],f500:[0.32,-0.02,20],sl:[.33,-.42,16],mustang65:[.425,-.10,17],w13:[.235,.355,42,0,-.21,.90]};
+/* modelde dönen direksiyon yoksa ya da ekseni bozuksa: [x,y,z,yarıçap] */
+const DIR={w13:[0,.71,.95,.125,-.08],g63:[.411,1.25,.40,.185],bri:[.408,1.295,.415,.185],v6:[.42,.83,.148,.17,-.12],g80:[.37,.875,.365,.178]};
+const YAR=new Set(['cos','stw','gtr','gt3','w13']);
+const K=.905;let R=null;
+export const suYukle=()=>R||=al('su.bin').then(({b,O,H})=>{const n=H.v,q=new Uint16Array(b,O+H.o[0],n*4),P=new Float32Array(n*3);for(let i=0;i<n;i++)for(let a=0;a<3;a++)P[i*3+a]=H.mn[a]+q[i*4+a]/65535*H.sz[a];const ib=(o,T)=>new THREE.InterleavedBuffer(new T(b,O+o,n*4),4),g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(ib(H.o[1],Int8Array),3,0,true));g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b,O+H.o[2],n*2),2,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(b,O+H.o[3],n*4),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(b,O+H.o[4],n*4),4,true));
+ const I=new Uint16Array(b,O+H.o[5],H.ix[0]+H.ix[1]+H.ix[2]),[a,c,d]=H.ix,yap=(s,m)=>{const t=new Uint16Array(a+m);t.set(I.subarray(0,a));t.set(I.subarray(s,s+m),a);const e=g.clone();for(const k in g.attributes)e.setAttribute(k,g.attributes[k]);e.setIndex(new THREE.BufferAttribute(t,1));return e};
+ return{H,y:yap(a,c),s:yap(a+c,d)}}).catch(()=>null);
+const MT={};const malz=t=>MT[t]||=(async()=>{const L=new THREE.TextureLoader(),d=async(f,s)=>{const x=await L.loadAsync('m/'+f);if(s)x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=4;return x},[a,n]=await Promise.all([d(`su_${t}c.webp`,1),d(`su_${t}n.webp`)]),m=new THREE.MeshStandardMaterial({map:a,normalMap:n,roughness:.78,metalness:0});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`float roughnessFactor=vMapUv.x>.6154&&vMapUv.y>.375?${t==='y'?'.17':'.55'}:roughness;`)};m.customProgramCacheKey=()=>'su'+t;return m})();
+/* eller simitte sırayla yer değiştirir (kabindekiyle aynı) */
+const kay=(th,k)=>{const D=57.29578,a=Math.abs(th)*D,sg=Math.sign(th)||1,ld=(sg>0)===(k===0)?0:1,x=a-(37.5+50*ld);if(x<0)return[sg*(ld&&a>55?55+(a-55)*.35:a)/D,0];const m=Math.floor(x/100),r=x-100*m,v0=m||!ld?37.5:66;if(r<25){const t=r/25,s=t*t*(3-2*t);return[sg*(v0+(-37.5-v0)*s)/D,Math.sin(t*Math.PI)]}return[sg*(r-62.5)/D,0]};
+/* iki eklemli uzanma: omuz a, hedef t, boylar, kutup yönü -> dirsek */
+const dirsek=(a,t,l1,l2,kut,o)=>{const d=V().subVectors(t,a),L=clamp(d.length(),Math.abs(l1-l2)+.01,(l1+l2)*.997);d.normalize();const x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x)),k=kut.clone().addScaledVector(d,-kut.dot(d)).normalize();return o.copy(a).addScaledVector(d,x).addScaledVector(k,h)};
+const cer=(y,h)=>{const Y=y.clone().normalize(),X=h.clone().addScaledVector(Y,-h.dot(Y)).normalize();return new THREE.Matrix4().makeBasis(X,Y,V().crossVectors(X,Y))};
+/* pozu kurar: M[b] duruş -> oturuş matrisleri */
+export function poz(H,p,th){const J=k=>[V(...H.J[k][0]),V(...H.J[k][1])],M={},yer=(k,q,c0,c1,s=K)=>M[k]=new THREE.Matrix4().makeTranslation(c1).multiply(q.isMatrix4?q:new THREE.Matrix4().makeRotationFromQuaternion(q)).scale(V(s,s,s)).multiply(new THREE.Matrix4().makeTranslation(c0.clone().negate())),rx=a=>new THREE.Quaternion().setFromAxisAngle(V(1,0,0),a);
+ const son=(k,i)=>J(k)[i].applyMatrix4(M[k]),r=p.r;let c=V(p.x,p.hip[0],p.hip[1]);
+ // gövde: belden yukarı doğru hafif öne kapanır
+ const kc=V().addVectors(V(...H.J.uyL[0]),V(...H.J.uyR[0])).multiplyScalar(.5);yer('pel',rx(-r*1.25),kc,c);yer('bel',rx(-r*1.12),J('bel')[0],son('pel',1));yer('gog',rx(-r*.90+p.on),J('gog')[0],son('bel',1));yer('boy',rx(-r*.45+p.on+p.eg),J('boy')[0],son('gog',1));yer('bas',new THREE.Quaternion().setFromEuler(new THREE.Euler(-.09-r*.05+p.eg*.6,p.bak||0,0,'YXZ')),J('bas')[0],son('boy',1));
+ const {c:C,n,u,x:X,Rk}=p.d,Hk=Math.sign;
+ for(const k of['L','R']){const sd=k==='L'?1:-1,[of,lf]=kay(sd>0?-th:th,sd>0?1:0),fi=-.20-of,er=V(),tg=V(),ang=sd>0?fi:Math.PI-fi,a2=ang;er.copy(X).multiplyScalar(Math.cos(a2)).addScaledVector(u,Math.sin(a2));tg.copy(X).multiplyScalar(-Math.sin(a2)).addScaledVector(u,Math.cos(a2)).multiplyScalar(sd);
+  const g=V().copy(C).addScaledVector(er,Rk+lf*.03).addScaledVector(n,-lf*.02),be=.42,Y=n.clone().multiplyScalar(Math.cos(be)).addScaledVector(er,-Math.sin(be)),N=er.clone().multiplyScalar(-Math.cos(be)).addScaledVector(n,-Math.sin(be));Y.addScaledVector(tg,.10).normalize();N.addScaledVector(Y,-N.dot(Y)).normalize();
+  const E=H.EL[k],Y0=V(...E.Y),N0=V(...E.N),T=new THREE.Matrix4().makeBasis(Y0,N0,V().crossVectors(Y0,N0)).transpose(),D=new THREE.Matrix4().makeBasis(Y,N,V().crossVectors(Y,N)).multiply(T),W=V().crossVectors(Y,N),k1=g.clone().addScaledVector(N,-.030).addScaledVector(Y,-.012);
+  yer('el'+k,D,J('p1'+k)[0],k1);const kiv=(k_,a,b,at)=>yer(k_+k,new THREE.Matrix4().makeRotationAxis(W,a).multiply(D),J(k_+k)[0],at);const ac=1-lf*.6;kiv('p1',1.15*ac,0,k1);kiv('p2',2.35*ac,0,son('p1'+k,1));
+  const bil=son('el'+k,0),om=J('kol'+k)[0].applyMatrix4(M.gog),l1=J('kol'+k)[0].distanceTo(J('kol'+k)[1])*K,l2=J('on'+k)[0].distanceTo(J('on'+k)[1])*K;const uz=om.distanceTo(bil),fz=uz-(l1+l2)*.985;p.uz=Math.max(p.uz||0,uz/(l1+l2));if(fz>0)om.addScaledVector(V().subVectors(bil,om).normalize(),Math.min(fz,.07));p.fz=Math.max(p.fz||0,fz);
+  const de=dirsek(om,bil,l1,l2,V(sd*.62,-1,-.15),V()),d1=V().subVectors(de,om).normalize(),d2=V().subVectors(bil,de).normalize(),h=V().crossVectors(d1,d2).normalize(),r1=V().subVectors(J('kol'+k)[1],J('kol'+k)[0]).normalize(),r2=V().subVectors(J('on'+k)[1],J('on'+k)[0]).normalize(),z=V(0,0,1),h0=V().crossVectors(r1,z).normalize();
+  yer('kol'+k,cer(d1,h).multiply(cer(r1,h0).transpose()),J('kol'+k)[0],om);
+  // önkol: dirsek ekseniyle elin duruşu arasında yarı yarıya döner
+  const hE=N0.clone().applyMatrix4(D),h02=N0.clone();const A=cer(d2,h).multiply(cer(r2,h0).transpose()),B=cer(d2,hE).multiply(cer(r2,h02).transpose()),qA=new THREE.Quaternion().setFromRotationMatrix(A),qB=new THREE.Quaternion().setFromRotationMatrix(B);yer('on'+k,qA.slerp(qB,.55),J('on'+k)[0],de);
+  // bacak
+  const kal=J('uy'+k)[0].applyMatrix4(M.pel),b1=J('uy'+k)[0].distanceTo(J('uy'+k)[1])*K,b2=J('ba'+k)[0].distanceTo(J('ba'+k)[1])*K,ay=V(p.x+sd*(sd<0?.10:.13),p.ay[0],p.ay[1]-(sd<0?0:.05)),di=dirsek(kal,ay,b1,b2,V(sd*.22,1,.1),V()),e1=V().subVectors(di,kal).normalize();ay.sub(kal);if(ay.length()>(b1+b2)*.99)ay.setLength((b1+b2)*.99);ay.add(kal);const e2=V().subVectors(ay,di).normalize(),hh=V().crossVectors(e1,e2).normalize();if(hh.x<0)hh.negate();const s1=V().subVectors(J('uy'+k)[1],J('uy'+k)[0]).normalize(),s2=V().subVectors(J('ba'+k)[1],J('ba'+k)[0]).normalize(),hx=V(1,0,0);
+  yer('uy'+k,cer(e1,hh).multiply(cer(s1,hx).transpose()),J('uy'+k)[0],kal);yer('ba'+k,cer(e2,hh).multiply(cer(s2,hx).transpose()),J('ba'+k)[0],di);yer('ay'+k,rx(-.55),J('ay'+k)[0],ay)}
+ return M}
+/* arabaya göre oturma ölçüleri */
+export function olcu(S,D,IC){const id=S.id,q=KOL[id]||[(IC?IC.eye[1]:S.roof-.2)-.80,(IC?IC.sc[2]:.3)-.42,18],e=DIR[id];let c,n,Rk=.182;if(D&&!e){c=D.c.clone();n=D.ax?D.ax.clone():V(0,-.36,.93);if(n.z<0)n.negate();if(D.R)Rk=clamp(D.R-.014,.15,.20);if(n.z<.8)n.set(0,-.36,.93)}else if(e){c=V(e[0],e[1],e[2]);n=V(0,e[4]??-.36,.93);Rk=e[3]}else{c=V(...(IC?IC.sc:[.37,S.roof-.5,.3]));n=V(0,-.36,.93)}n.normalize();const x=V(1,0,0).addScaledVector(n,-n.x).normalize(),u=V().crossVectors(n,x);if(u.y<0)u.negate();
+ const r=q[2]/57.3,p={x:q[3]??c.x,hip:[q[0]+.075,q[1]+.115],r,on:0,eg:0,d:{c,n,u,x,Rk},ay:[q[0]-(q[4]??.12),q[1]+(q[5]??.86)],race:YAR.has(id)};p.tav=S.open?9:S.roof-.075;return p}
+export function otur(H,p){let M;for(let i=0;i<26;i++){p.fz=p.uz=0;M=poz(H,p,0);const t=V(...H.J.bas[1]).applyMatrix4(M.bas).y+(p.race?.02:0),as=t-p.tav;let d=0;if(as>.004){d=1;if(p.hip[0]>p.h0-.045)p.hip[0]-=Math.min(as,.015);else{p.r+=.025;p.eg+=.03}}if(p.uz>.93&&p.hip[1]<p.z0+(p.ek||.11)){d=1;p.hip[1]+=.015;p.ay[1]+=.013}else if(p.uz>.96&&p.on<.32){d=1;p.on+=.03}if(!d)break}return M}
+export async function surucuKur(car,S,D,IC){const r=await suYukle();if(!r)return null;const H=r.H,p=olcu(S,D,IC);p.h0=p.hip[0];p.z0=p.hip[1];otur(H,p);const t=p.race?'y':'s',m=new THREE.SkinnedMesh(r[t],await malz(t)),bs=H.B.map(k=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;b.name=k;m.add(b);return b});m.bind(new THREE.Skeleton(bs,bs.map(()=>new THREE.Matrix4())),new THREE.Matrix4());m.frustumCulled=false;m.castShadow=!!S.open;m.receiveShadow=true;
+ let es=9;const kon=th=>{if(Math.abs(th-es)<.004)return;es=th;const M=poz(H,p,th);H.B.forEach((k,i)=>bs[i].matrix.copy(M[k]));m.updateMatrixWorld(true)};kon(0);m.userData={kon,p};return m}
+
+/* oyuncunun arabasındaki sürücü: yalnız dışarıdan bakınca görünür */
+let sm=null,mk=null,ist=0,th=0;export const surucu=()=>sm;
+export function surucuGun(car,d,gor,dt){if(globalThis.SURUM?.acik)return;const M=car.m;if(mk!==M){mk=M;const no=++ist;if(sm){sm.parent?.remove(sm);sm.skeleton.dispose();sm=null}if(M&&car.S.id!=='rs5')surucuKur(car,car.S,M.D).then(m=>{if(!m||no!==ist)return;sm=m;m.visible=false;car.body.add(m)}).catch(e=>console.warn('surucu',e))}
+ if(!sm)return;sm.visible=gor;if(!gor)return;th+=(Math.max(-4.6,Math.min(4.6,-d*6.4))-th)*(1-Math.exp(-dt*22));sm.userData.kon(th);if(M.D&&!DIR[car.S.id])M.D.turn(-th)}
