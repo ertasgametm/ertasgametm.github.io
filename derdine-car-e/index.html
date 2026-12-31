@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Derdine car-e</title>
+<meta name="description" content="Tarayıcıda oynanan ücretsiz 3D araba sürüş oyunu: otoyol, göl, köy, kar, drift ve yarış.">
+<meta property="og:title" content="Derdine car-e">
+<meta property="og:image" content="kapak.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="ikon.png">
+<style>
+@font-face{font-family:'Saira Condensed';font-weight:500;font-display:swap;src:url(yazi/saira-condensed-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Saira Condensed';font-weight:500;font-display:swap;src:url(yazi/saira-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(yazi/saira-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(yazi/saira-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+@font-face{font-family:'Saira Condensed';font-weight:800;font-display:swap;src:url(yazi/saira-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Saira Condensed';font-weight:800;font-display:swap;src:url(yazi/saira-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+
+:root{color-scheme:dark;--ink:#f2f5f7;--dim:#a9b4bd;--red:#d9241a;--pan:rgba(9,12,16,.74);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#070a0f;color:var(--ink);font:500 17px/1.3 'Saira Condensed',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#app{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+[hidden]{display:none!important}
+.scr{position:absolute;inset:0;pointer-events:none}.scr>*{pointer-events:auto}
+.sy,.sx{overflow:hidden;touch-action:none}.sx{display:flex}
+h1,h2{margin:0;font-weight:800;line-height:.95}
+.btn{min-height:44px;padding:0 16px;background:var(--pan);border-radius:5px;font-weight:700}
+.red{background:var(--red)}
+/* ana menü */
+#home .l{position:absolute;left:0;top:0;bottom:0;width:min(44%,360px);padding:18px 0 14px 26px;display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(6,8,11,.88),rgba(6,8,11,.55) 70%,transparent)}
+#home h1{font-size:clamp(40px,13cqh,66px);margin-bottom:auto}
+#app{container-type:size}
+#home nav{display:grid;margin-top:8px}
+#home nav button{text-align:left;font-weight:700;font-size:clamp(23px,7.2cqh,32px);height:clamp(44px,13cqh,60px);border-bottom:1px solid var(--line)}
+#home nav button:first-child{font-weight:800;color:#fff;background:var(--red);padding-left:14px;border-radius:5px;border:0}
+#home .c{position:absolute;right:24px;bottom:18px;text-align:right;text-shadow:0 1px 8px #000}
+#home .c b{display:block;font-size:30px;font-weight:800;line-height:1}#home .c span{color:var(--dim)}
+/* paneller */
+.pan{position:absolute;inset:0;display:flex;flex-direction:column;background:rgba(6,8,11,.80)}
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px 8px;flex:none}.top h2{font-size:30px;flex:1}
+.body{flex:1;min-height:0;padding:0 20px 16px}
+.row{display:flex;align-items:center;gap:16px;min-height:56px;border-bottom:1px solid var(--line);max-width:900px}
+.row>span{flex:1;font-size:19px}.row>span small{display:block;color:var(--dim);font-size:14px;line-height:1.2}
+.seg{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.seg button{min-height:44px;padding:0 13px;background:rgba(255,255,255,.09);border-radius:4px}
+.seg button[aria-pressed=true]{background:#eef1f3;color:#0b0e12;font-weight:700}
+/* garaj */
+#gar .hd{position:absolute;left:0;top:0;display:flex;align-items:center;gap:12px;padding:10px 0 0 14px}
+#gar .hd h2{font-size:28px}#gar .hd h2 small{display:block;font-size:15px;font-weight:500;color:var(--dim);line-height:1.2}
+#gtab{position:absolute;left:14px;top:66px;width:196px;display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+#gtab button{display:block;width:100%;height:42px;text-align:left;padding-left:12px;font-weight:700;font-size:18px;background:var(--pan);border-bottom:1px solid var(--line)}
+#gtab button[aria-pressed=true]{background:var(--red)}
+#gbot{position:absolute;left:0;right:0;bottom:0;background:var(--pan);padding:6px 0 10px}
+#ggrp,#gval{padding:0 14px;gap:6px;height:44px}#ggrp button{flex:none;height:44px;padding:0 12px;color:var(--dim);font-weight:700}#ggrp button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -3px var(--red)}
+#gval{height:52px;margin-top:4px}#gval button{flex:none;height:52px;padding:0 16px;background:rgba(255,255,255,.10);border-radius:4px;text-align:left}
+#gval button[aria-pressed=true]{background:#eef1f3;color:#0b0e12;font-weight:700}#gval button small{display:block;font-size:14px;line-height:1.1;opacity:.75}
+#gval button.sw{width:52px;padding:0;border:2px solid rgba(255,255,255,.25)}#gval button.sw[aria-pressed=true]{border:4px solid #fff}
+#gval input{height:48px;width:230px;font:700 24px 'Saira Condensed',sans-serif;text-align:center;background:#e8e9e6;color:#111;border:0;border-radius:4px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+#gst{position:absolute;right:16px;top:12px;width:196px;background:var(--pan);padding:9px 12px 10px;border-radius:5px;font-size:15px}
+#gst div{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:8px;height:21px}#gst i{height:6px;background:rgba(255,255,255,.16);display:block;border-radius:3px;overflow:hidden}#gst i b{display:block;height:100%;background:#eef1f3}
+#gst p{margin:5px 0 0;color:var(--dim);font-size:14px;line-height:1.25}
+.arr{position:absolute;top:44%;width:50px;height:64px;background:var(--pan);border-radius:5px;display:grid;place-items:center}#gp{left:222px}#gn{right:16px}
+svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+/* sürüş ekranı */
+#hud{text-shadow:0 1px 6px rgba(0,0,0,.85)}#hud>*{pointer-events:none}
+#pos{position:absolute;left:18px;top:8px;font-weight:800;font-size:50px;line-height:1}#pos small{font-size:22px;color:var(--dim);font-weight:700}
+#lap{position:absolute;left:20px;top:58px;font-size:18px;font-variant-numeric:tabular-nums;white-space:pre}
+#map{position:absolute;left:14px;top:84px;width:88px;height:88px}
+#ht{position:absolute;right:12px;top:8px;display:flex;gap:6px}#hud #ht button{pointer-events:auto;height:44px;padding:0 13px;background:rgba(9,12,16,.55);border-radius:5px;font-size:16px}
+#msg{position:absolute;left:0;right:0;top:20%;text-align:center;font-weight:800;font-size:44px;line-height:1}
+#drf{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}#drf small{display:block;font-size:15px;color:var(--dim);font-weight:500}
+#spd{position:absolute;left:112px;top:112px;font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}#spd small{display:block;font-size:15px;font-weight:700;color:#d3dbe1}
+#hud .p{pointer-events:auto;position:absolute;display:grid;place-items:center;filter:drop-shadow(0 4px 7px rgba(0,0,0,.5))}
+#hud .p svg{width:100%;height:100%;display:block;stroke:none;fill:none;stroke-width:1;transition:transform .07s}
+#kl{left:0;bottom:0;width:120px;height:196px}#kr{left:120px;bottom:0;width:124px;height:196px}
+#hud #kl,#hud #kr{filter:none}#kl i,#kr i{position:absolute;bottom:80px;width:0;height:0;border:11px solid transparent;opacity:.75;filter:drop-shadow(0 1px 3px #000)}#kl i{left:6px;border-right:15px solid #fff;border-left:0}#kr i{right:6px;border-left:15px solid #fff;border-right:0}#kl.on i,#kr.on i{border-right-color:#ff4a3a;border-left-color:#ff4a3a;opacity:1}
+#whl{position:absolute;left:32px;bottom:12px;width:176px;height:176px;touch-action:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}#hud #whl.el{pointer-events:auto}
+#gas{right:16px;bottom:10px;width:78px;height:150px}#brk{right:104px;bottom:10px;width:108px;height:104px}
+#gas svg,#brk svg{transform-origin:50% 100%}#gas.on svg,#brk.on svg{transform:perspective(260px) rotateX(24deg) scale(.97);filter:brightness(.78)}
+#hbr{right:112px;bottom:124px;width:64px;height:64px}#vts{right:224px;bottom:10px;width:58px;height:122px}
+#hbr.on svg,#bhorn.on svg,#ht .p.on svg{transform:scale(.93);filter:brightness(1.5)}
+#hud #hbr .i1{display:none}#hud #hbr.drf .i1{display:block}#hud #hbr.drf .i0{display:none}
+#vts .kn{transition:transform .16s cubic-bezier(.3,.9,.4,1)}#vts.r .kn{transform:translateY(-48px)}#vts .lr,#vts .ld{fill:#77828b}#vts.r .lr{fill:#ff5a48}#vts:not(.r) .ld{fill:#fff}
+#vup{right:290px;bottom:74px;width:54px;height:54px}#vdn{right:290px;bottom:12px;width:54px;height:54px}
+#hud .yz{pointer-events:auto;height:46px;padding:0 15px;display:flex;align-items:center;gap:8px;background:rgba(9,12,16,.62);border-radius:6px;font-weight:700;font-size:17px;text-shadow:none}#hud .yz.red{background:var(--red)}#hud .yz svg{width:24px;height:24px;stroke-width:2.4}#hud .yz:disabled{opacity:.45}#hud .yz[aria-pressed=true]{background:#eef1f3;color:#0b0e12}
+#bmz{position:absolute;left:50%;bottom:14px;transform:translateX(-50%)}#mzb{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#hud.mz>.p,#hud.mz>#whl,#hud.mz>#spd,#hud.mz>#map,#hud.mz #bhorn,#hud.mz #bcam{display:none!important}
+#hud #ht .p{position:relative;width:50px;height:50px;padding:0;background:none}
+@media(hover:hover) and (pointer:fine){#hud:not(.dok)>.p,#hud:not(.dok) #whl{display:none}}
+#end ol{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums;width:min(520px,60%)}#end li{display:flex;justify-content:space-between;padding:4px 10px;font-size:18px;border-bottom:1px solid var(--line)}#end li.me{background:var(--red);font-weight:700}
+#end .body{display:flex;gap:24px;align-items:flex-start}#end .side{display:grid;gap:8px;flex:1;max-width:260px}#end .btn{height:50px;font-size:20px}
+#pau{display:grid;place-content:center;gap:8px;background:rgba(6,8,11,.72)}#pau h2{font-size:44px;margin-bottom:6px}#pau .btn{width:270px;height:50px;font-size:20px;text-align:left}
+#load{position:absolute;inset:0;background:#090c10;display:grid;place-content:center;text-align:center;font-size:19px;color:var(--dim)}#load h1{font-size:56px;color:#fff;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<div class="scr" id="home" hidden>
+  <div class="l"><h1>Derdine<br>car-e</h1><nav><button data-go="setup">Sür</button><button data-go="gar">Garaj</button><button data-go="set">Ayarlar</button></nav></div>
+  <div class="c"><b id="hcar"></b><span id="htip"></span></div>
+</div>
+<div class="scr" id="setup" hidden><div class="pan"><div class="top"><h2>Nerede süreceksin?</h2><button class="btn" data-go="home">Geri</button><button class="btn red" id="go">Yola çık</button></div><div class="body sy" id="setupB"></div></div></div>
+<div class="scr" id="set" hidden><div class="pan"><div class="top"><h2>Ayarlar</h2><button class="btn" id="setBack">Geri</button></div><div class="body sy" id="setB"></div></div></div>
+<div class="scr" id="gar" hidden>
+  <div class="hd"><button class="btn" data-go="home">Geri</button><h2 id="gname"></h2></div>
+  <div id="gst"></div><div id="gtab" class="sy"></div>
+  <button class="arr" id="gp" aria-label="Önceki araba"><svg viewBox="0 0 32 32"><path d="M20 5 9 16l11 11"/></svg></button><button class="arr" id="gn" aria-label="Sonraki araba"><svg viewBox="0 0 32 32"><path d="m12 5 11 11-11 11"/></svg></button>
+  <div id="gbot"><div class="sx" id="ggrp"></div><div class="sx" id="gval"></div></div>
+</div>
+<div class="scr" id="hud" hidden>
+  <div id="pos"></div><div id="lap"></div><canvas id="map" width="176" height="176"></canvas>
+  <div id="drf"></div><div id="msg" aria-live="polite"></div>
+  <div id="spd"></div>
+  <button id="bmz" class="yz" hidden><svg viewBox="0 0 32 32"><path d="M3 25l8-12 5 7 4-5 9 10zM23 9.500a2.500 2.500 0 1 0 .1 0"/></svg><span>Manzarayı izle</span></button>
+  <div id="mzb" hidden><button id="msig" class="yz"><svg viewBox="0 0 32 32"><path d="M3 21h19v4H3zM8 21v4M25 21v4M28 21v4M25 17c0-4-4-3-4-7M28.500 17c0-5-3-5-3-9"/></svg><span>Sigara yak</span></button><button id="mat" class="yz" hidden><span>Söndür</span></button><button id="mdis" class="yz"><svg viewBox="0 0 32 32"><path d="M16 4.500a3 3 0 1 0 .1 0M16 12v9M16 21l-4 7M16 21l4 7M10 15l6-2 6 2"/></svg><span>Arabadan in</span></button><button id="mhiz" class="yz" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M16 5a11 11 0 1 0 .1 0M16 10v6l4.500 3"/></svg><span>Zamanı hızlandır</span></button><button id="mcik" class="yz red"><span>Sürüşe dön</span></button></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+   <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6f8"/><stop offset=".28" stop-color="#a9b2b9"/><stop offset=".5" stop-color="#dfe4e8"/><stop offset=".72" stop-color="#8b959d"/><stop offset="1" stop-color="#5a636a"/></linearGradient>
+   <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5157"/><stop offset=".45" stop-color="#22262a"/><stop offset="1" stop-color="#0f1113"/></linearGradient>
+   <linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4046"/><stop offset=".5" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient>
+   <linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14171a"/><stop offset="1" stop-color="#2b3035"/></linearGradient>
+   <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8ec"/><stop offset=".5" stop-color="#5d666d"/><stop offset="1" stop-color="#aab3ba"/></linearGradient>
+   <radialGradient id="gn1" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#6b747b"/><stop offset=".45" stop-color="#2a2f34"/><stop offset="1" stop-color="#0b0d0f"/></radialGradient></defs></svg>
+  <div id="ht"><button class="p" id="bhorn" aria-label="Korna"><svg viewBox="0 0 64 64" ><circle cx="32" cy="32" r="30" fill="url(#gk)"/><circle cx="32" cy="32" r="29.2" stroke="url(#gc)" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="url(#gi)"/><g fill="#eef2f4"><path d="M14.5 29.2c0-1 .8-1.7 1.7-1.7h4.3c6.6 0 12.600-2.400 17.600-7 .9-.8 2.300-.2 2.300 1v21c0 1.200-1.400 1.800-2.300 1-5-4.600-11-7-17.600-7h-4.300c-.9 0-1.700-.7-1.700-1.700z"/><path d="M21 38.300h5.600l1.500 6.400c.2 1-.5 1.900-1.500 1.900h-3c-.7 0-1.300-.5-1.500-1.200z"/></g><path d="M44.500 26.200c1.600 3.700 1.600 7.900 0 11.600M48.600 23c2.700 5.700 2.700 12.300 0 18" stroke="#eef2f4" stroke-width="2.400" stroke-linecap="round"/></svg></button><button class="p" id="bcam" aria-label="Kamera"><svg viewBox="0 0 64 64" ><circle cx="32" cy="32" r="30" fill="url(#gk)"/><circle cx="32" cy="32" r="29.2" stroke="url(#gc)" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="url(#gi)"/><g><path d="M17 26.500c0-1.900 1.500-3.400 3.400-3.400h4.200l2-3c.6-.9 1.600-1.400 2.600-1.400h6.600c1 0 2 .5 2.600 1.400l2 3h3.200c1.900 0 3.400 1.500 3.400 3.400v13.700c0 1.900-1.500 3.400-3.400 3.400H20.400c-1.900 0-3.400-1.500-3.400-3.400z" fill="#eef2f4"/><circle cx="32.300" cy="33" r="7.300" fill="#1a1e22"/><circle cx="32.300" cy="33" r="4.400" fill="#7f8b95"/></g></svg></button><button class="p" id="bpause" aria-label="Durdur"><svg viewBox="0 0 64 64" ><circle cx="32" cy="32" r="30" fill="url(#gk)"/><circle cx="32" cy="32" r="29.2" stroke="url(#gc)" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="url(#gi)"/><g fill="#eef2f4"><rect x="23" y="20.500" width="6.200" height="23" rx="1.600"/><rect x="34.800" y="20.500" width="6.200" height="23" rx="1.600"/></g></svg></button></div>
+  <canvas id="whl" width="440" height="440" role="slider" aria-label="Direksiyon" aria-valuenow="0"></canvas>
+  <button class="p" id="kl" aria-label="Sola dön"><i></i></button><button class="p" id="kr" aria-label="Sağa dön"><i></i></button>
+  <button class="p" id="hbr" aria-label="El freni"><svg viewBox="0 0 64 64" class="i0"><circle cx="32" cy="32" r="30" fill="url(#gk)"/><circle cx="32" cy="32" r="29.2" stroke="url(#gc)" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="url(#gi)"/><g stroke="#ff5a48" stroke-width="2.700" stroke-linecap="round"><circle cx="32" cy="32" r="9.500"/><path d="M19.500 21.500a16.500 16.500 0 0 0 0 21M44.500 21.500a16.500 16.500 0 0 1 0 21"/></g><path d="M28.900 37.500V26.700h4.200a3.300 3.300 0 0 1 0 6.600h-4" stroke="#ff5a48" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 64 64" class="i1"><circle cx="32" cy="32" r="30" fill="url(#gk)"/><circle cx="32" cy="32" r="29.2" stroke="url(#gc)" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="url(#gi)"/><g><path d="M22.500 29.500l2.400-7.200c.5-1.500 1.900-2.500 3.500-2.500h7.200c1.600 0 3 1 3.500 2.500l2.400 7.200c1.300.6 2 1.800 2 3.200v5.300c0 .8-.6 1.400-1.400 1.400h-2.200c-.8 0-1.400-.6-1.400-1.400v-1.100h-13V38c0 .8-.6 1.400-1.400 1.400h-2.200c-.8 0-1.400-.6-1.400-1.400v-5.300c0-1.400.7-2.600 2-3.200zm3.700-.5h11.600l-1.700-5.200c-.2-.6-.8-1-1.400-1h-5.400c-.6 0-1.200.4-1.400 1z" fill="#ffc02e" fill-rule="evenodd" transform="rotate(-14 32 30)"/><path d="M25.500 43.200c-3 2.300 2.600 3.800-.6 6.800M37.800 41.500c-3 2.300 2.600 3.800-.6 6.800" stroke="#ffc02e" stroke-width="2.700" stroke-linecap="round"/></g></svg></button>
+  <button class="p" id="vts" aria-label="Vites: D, ileri"><svg viewBox="0 0 58 122"><rect x="1" y="1" width="56" height="120" rx="13" fill="url(#gk)"/><rect x="1.800" y="1.800" width="54.400" height="118.400" rx="12.300" stroke="url(#gc)" stroke-width="1.600"/><rect x="35" y="20" width="9" height="82" rx="4.500" fill="#050607"/><rect x="35.500" y="20.500" width="8" height="81" rx="4" stroke="#fff" stroke-opacity=".16"/><text class="lr" x="14.500" y="42" font-size="21" font-family="Saira Condensed,sans-serif" font-weight="800" text-anchor="middle">R</text><text class="ld" x="14.500" y="91" font-size="21" font-family="Saira Condensed,sans-serif" font-weight="800" text-anchor="middle">D</text><g class="kn"><ellipse cx="40" cy="88" rx="14.500" ry="14" fill="#000" opacity=".5"/><circle cx="39.500" cy="83.500" r="13" fill="url(#gn1)"/><circle cx="39.500" cy="83.500" r="12.400" stroke="#fff" stroke-opacity=".28" stroke-width="1.200"/><ellipse cx="36" cy="78" rx="5.500" ry="3.200" fill="#fff" opacity=".22" transform="rotate(-24 36 78)"/></g></svg></button>
+  <button class="p" id="brk" aria-label="Fren"><svg viewBox="0 0 108 104"><path d="M14 9C15 4 18.500 1 24 1h60c5.500 0 9 3 10 8l9.500 77c1 9-4.500 15-13 15h-73c-8.500 0-14-6-13-15z" fill="#0b0d0f"/><path d="M16.500 10.500C17.300 6.300 20 4 24.500 4h59c4.500 0 7.200 2.300 8 6.500L100.500 86c.8 7.300-3.500 12-10 12h-73c-6.500 0-10.800-4.700-10-12z" fill="url(#gm)"/><path d="M16.500 10.500C17.300 6.300 20 4 24.500 4h59c4.500 0 7.200 2.300 8 6.500L100.500 86c.8 7.300-3.500 12-10 12h-73c-6.500 0-10.800-4.700-10-12z" stroke="#fff" stroke-opacity=".5"/><g><rect x="15.5" y="17" width="77.0" height="10" rx="5" fill="#090b0c"/><rect x="17.0" y="17.8" width="74.0" height="7" rx="3.500" fill="url(#gl)"/></g><g><rect x="15.0" y="34" width="78.0" height="10" rx="5" fill="#090b0c"/><rect x="16.5" y="34.8" width="75.0" height="7" rx="3.500" fill="url(#gl)"/></g><g><rect x="14.5" y="51" width="79.1" height="10" rx="5" fill="#090b0c"/><rect x="16.0" y="51.8" width="76.1" height="7" rx="3.500" fill="url(#gl)"/></g><g><rect x="14.0" y="68" width="80.1" height="10" rx="5" fill="#090b0c"/><rect x="15.5" y="68.8" width="77.1" height="7" rx="3.500" fill="url(#gl)"/></g></svg></button><button class="p" id="gas" aria-label="Gaz"><svg viewBox="0 0 78 150"><path d="M17 6.500C18 3 21 1 25 1h28c4 0 7 2 8 5.500l13 127c.9 8-4.500 14-12.500 14h-45c-8 0-13.400-6-12.500-14z" fill="#0b0d0f"/><path d="M19.500 8c.8-2.700 3-4.300 6-4.300h27c3 0 5.200 1.600 6 4.300l12.700 125c.7 6.700-3.600 11.300-10 11.300H16.800c-6.400 0-10.700-4.600-10-11.300z" fill="url(#gm)"/><path d="M19.500 8c.8-2.700 3-4.300 6-4.300h27c3 0 5.200 1.600 6 4.300l12.700 125c.7 6.700-3.600 11.300-10 11.300H16.800c-6.400 0-10.700-4.600-10-11.300z" stroke="#fff" stroke-opacity=".5"/><g><circle cx="29" cy="22" r="5.600" fill="#0c0e10"/><circle cx="29" cy="21.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="49" cy="22" r="5.600" fill="#0c0e10"/><circle cx="49" cy="21.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="29" cy="43" r="5.600" fill="#0c0e10"/><circle cx="29" cy="42.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="49" cy="43" r="5.600" fill="#0c0e10"/><circle cx="49" cy="42.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="26" cy="64" r="5.600" fill="#0c0e10"/><circle cx="26" cy="63.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="39" cy="64" r="5.600" fill="#0c0e10"/><circle cx="39" cy="63.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="52" cy="64" r="5.600" fill="#0c0e10"/><circle cx="52" cy="63.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="26" cy="85" r="5.600" fill="#0c0e10"/><circle cx="26" cy="84.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="39" cy="85" r="5.600" fill="#0c0e10"/><circle cx="39" cy="84.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="52" cy="85" r="5.600" fill="#0c0e10"/><circle cx="52" cy="84.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="23" cy="106" r="5.600" fill="#0c0e10"/><circle cx="23" cy="105.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="39" cy="106" r="5.600" fill="#0c0e10"/><circle cx="39" cy="105.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="55" cy="106" r="5.600" fill="#0c0e10"/><circle cx="55" cy="105.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="23" cy="127" r="5.600" fill="#0c0e10"/><circle cx="23" cy="126.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="39" cy="127" r="5.600" fill="#0c0e10"/><circle cx="39" cy="126.4" r="4.700" fill="url(#gl)"/></g><g><circle cx="55" cy="127" r="5.600" fill="#0c0e10"/><circle cx="55" cy="126.4" r="4.700" fill="url(#gl)"/></g></svg></button>
+  <button class="p" id="vup" aria-label="Vites büyüt"><svg viewBox="0 0 64 64" ><circle cx="32" cy="32" r="30" fill="url(#gk)"/><circle cx="32" cy="32" r="29.2" stroke="url(#gc)" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="url(#gi)"/><path d="M32 22v20M22 32h20" stroke="#eef2f4" stroke-width="4" stroke-linecap="round"/></svg></button><button class="p" id="vdn" aria-label="Vites küçült"><svg viewBox="0 0 64 64" ><circle cx="32" cy="32" r="30" fill="url(#gk)"/><circle cx="32" cy="32" r="29.2" stroke="url(#gc)" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="url(#gi)"/><path d="M22 32h20" stroke="#eef2f4" stroke-width="4" stroke-linecap="round"/></svg></button>
+</div>
+<div class="scr" id="pau" hidden><h2>Durdu</h2><button class="btn red" id="pres">Devam et</button><button class="btn" id="prst">Baştan başla</button><button class="btn" id="pset">Ayarlar</button><button class="btn" id="phom">Ana menü</button></div>
+<div class="scr" id="end" hidden><div class="pan"><div class="top"><h2 id="eh"></h2><span id="ep"></span></div><div class="body"><ol id="el"></ol><div class="side"><button class="btn red" id="again">Tekrar yarış</button><button class="btn" data-go="gar">Garaj</button><button class="btn" data-go="home">Ana menü</button></div></div></div></div>
+<div id="load"><h1>Derdine car-e</h1><span id="info">Yol ve arabalar hazırlanıyor…</span></div>
+</div>
+<script>
+// Ekran dik tutulsa bile oyun yan çizilir
+function yerlestir(){const a=document.getElementById('app'),d=innerWidth<innerHeight,W=d?innerHeight:innerWidth,H=d?innerWidth:innerHeight;a.style.width=W+'px';a.style.height=H+'px';a.style.transform=d?'translateX('+H+'px) rotate(90deg)':'none';window.__ek={d,W,H}}
+yerlestir();addEventListener('resize',yerlestir);
+addEventListener('error',e=>{if(e.target&&e.target.tagName==='LINK')return;if(!window.__ok)document.getElementById('info').textContent='Oyun açılamadı. Sayfayı yenile; olmazsa tarayıcını güncelle.'},true);
+</script>
+<script>window.SURUM={"acik": 1}</script>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js","three/addons/":"./three/addons/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
