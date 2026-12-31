@@ -32,6 +32,9 @@ export function start(){if(AC){uyan();return}try{if(navigator.audioSession)navig
 const burst=(type,f,q,g0,dur,out,rate=1,at=0)=>{if(!AC)return;const s=AC.createBufferSource();s.buffer=au.nb;s.playbackRate.value=rate;const fl=F(type,f,q),g=G(0),t=AC.currentTime+at;g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(out);s.start(t,Math.random());s.stop(t+dur+.03)};
 let bmT=0,bmP=0;export function boom(p){if(!AC||!(p>0))return;const z=AC.currentTime;if(z-bmT<.09&&p<bmP*1.6)return;bmT=z;bmP=p;burst('lowpass',380,1,Math.min(1.5,p*.12),.38,au.f);if(p>3){burst('bandpass',1500,1.2,Math.min(.7,p*.045),.22,au.f);burst('bandpass',3400,3,Math.min(.35,p*.022),.45,au.f,1,.05)}}
 export function beep(f,l=.18){if(!AC)return;const o=AC.createOscillator(),g=G(.3),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(au.f);o.start(t);o.stop(t+l)}
+/* sinyal rölesi ve silecek */
+export function tik(k=1){if(!AC)return;burst('bandpass',k>.8?2100:1650,5,.11*k,.030,au.f);burst('lowpass',420,1,.05*k,.022,au.f)}
+export function silgi(v){if(!AC)return;burst('bandpass',v?760:620,.8,.055,.16,au.f,.7);burst('lowpass',150,1,.10,.10,au.f,1,.12)}
 let hr=null;export function horn(on){if(!AC)return;if(on&&!hr){const g=G(.16),f=F('lowpass',2400);hr={g,o:[415,523].map(q=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=q;o.connect(f);o.start();return o})};f.connect(g).connect(au.f)}else if(!on&&hr){const h=hr;hr=null;h.g.gain.setTargetAtTime(0,AC.currentTime,.02);setTimeout(()=>h.o.forEach(o=>o.stop()),120)}}
 const bang=(at,k)=>{burst('lowpass',420,.8,.85*k,.13,au.e,.8,at);burst('bandpass',900,.7,.26*k,.07,au.e,1,at)};
 export function pop(big){if(!AC||!ES||ES.ev)return;if(big){bang(0,.55+.25*(ES.kw>200));if(ES.kw>160)flame.n=Math.max(flame.n,3)}else burst('bandpass',1100,.8,.07,.12,au.e)}

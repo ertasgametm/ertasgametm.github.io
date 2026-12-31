@@ -17,6 +17,9 @@ Tarayıcıda oynanan ücretsiz 3D araba sürüş oyunu. Otoyol, asma köprü, g�
 | C | Kamera |
 | B | Arkaya bak |
 | H | Korna |
+| Z X G | Sol sinyal, sağ sinyal, dörtlü |
+| L | Uzun far |
+| V | Silecek |
 | M | Manzarayı izle (dururken) |
 | F | Tam ekran |
 | F1 | Bütün tuşlar |

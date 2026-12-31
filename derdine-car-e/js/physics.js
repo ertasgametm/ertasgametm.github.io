@@ -50,15 +50,15 @@ function sub(c,T,i,dt,as,manual){
   // --- direksiyon. Araba kayarken ön tekerlekler gittiği yöne kendiliğinden döner (gerçekte de öyledir): ters direksiyon
   const trav=v>4?Math.atan2(c.vy+T.a*c.r,v):0,sld=sm(.12,.26,c.sr)*(v>4?1:0)*(as?c.dr:1);
   // istenen dönüş: direksiyon ne kadar kırıldıysa o kadar; hız arttıkça yumuşar (yüksek hızda ani sapma olmaz)
-  const st=i.steer,sns=i.sn||1,am=TM*G*lerp(.95,.58,sm(13,50,v)),gm=v*v*Math.tan(T.lock)/T.L,mx=Math.min(am,gm),ast=Math.abs(st),
+  const st=i.steer,sns=i.sn||1,am=TM*G*lerp(.95,.86,sm(20,60,v)),gm=v*v*Math.tan(T.lock)/T.L,mx=Math.min(am,gm),ast=Math.abs(st),
     // ilk kırışta dönüş hemen başlar ve zeminden bağımsızdır; sona doğru lastiğin sınırına yumuşakça oturur
-    gk=ast*T.mu*G*lerp(1.42,.92,sm(13,50,v))*sns/Math.max(mx,.01),dv=v>.5?mx*(gk/Math.pow(1+gk*gk*gk,1/3)*lerp(1,1.12,ast*ast))/v:0,sg=Math.sign(st);
+    gk=ast*T.mu*G*lerp(1.42,2.35,sm(12,42,v))*sns/Math.max(mx,.01),dv=v>.5?mx*(gk/Math.pow(1+gk*gk*gk,1/3)*lerp(1,1.12,ast*ast))/v:0,sg=Math.sign(st);
   // drift. Asfaltta sadece drift arabaları; karda, toprakta ve çimde her araba yan gider.
   // Arka taraf sarkaç gibi savrulur: açı direksiyonla ve gazla açılır, gaz kesilince toparlar, ters kırınca öbür yana akar
   const yum=mus0<.8,DR=(T.drift||yum)&&as>0;if(DR){const mx=T.drift?1:clamp((.90-mus0)*2.4,0,.9),bas=v>6&&(i.hb&&Math.abs(st)>.10||yum&&Math.abs(st)>.60&&i.g>.35);if(bas)c.dr=Math.min(mx,c.dr+dt*(i.hb?4.5:1.8));
     const dev=c.dr>.05&&(g0(i)||i.hb)&&v>5&&(Math.abs(st)>.08||i.hb);c.rt=dev?0:c.rt+dt;if(!bas)c.dr=dev?Math.min(mx,c.dr+dt*1.2):Math.max(0,c.dr-dt*(c.rt>.45?1.3:.18));
     const bh=c.dr>.01?st*(.20+.50*Math.abs(st))*(.74+.36*i.g+(i.hb?.26:0))*sm(4,10,v)*(T.drift?1:.6+.4*mx):0;c.bv+=((bh-c.bt)*13.5-c.bv*4.7)*dt;c.bt+=c.bv*dt}else{c.dr=Math.max(0,c.dr-dt*2.5);c.bt*=Math.exp(-dt*5);c.bv=0}
-  const hold=as?1:0;c.say+=(sg*-dv-c.say)*(1-Math.exp(-dt*(mus0<.8?6.5:11)));                                   // dönüş isteği yumuşatılır
+  const hold=as?1:0;c.say+=(sg*-dv-c.say)*(1-Math.exp(-dt*(mus0<.8?7.5:lerp(11,15,sm(15,40,v)))));                                   // dönüş isteği yumuşatılır
   if(as){const geo=v>1?Math.atan(T.L*c.say/Math.max(v,1.5)):-st*T.lock*.9,und=v>4?clamp(c.say*v/(TM*G),-1,1)*.075:0;let want=lerp(-st*T.lock*.85,geo+und,sm(1,4,v));if(c.dr>.01&&v>4)want=lerp(want,Math.atan2(c.vy+T.a*c.r,v)*1.02,c.dr);
     c.d+=clamp(clamp(want,-T.lock,T.lock)-c.d,-dt*7,dt*7)}
   else{const trav=v>4?Math.atan2(c.vy+T.a*c.r,v):0,sld=sm(.12,.26,c.sr)*(v>4?1:0),dm=clamp(Math.atan(T.L*T.mu*G*1.08/(v*v+1))+.10,.12,T.lock);const want=clamp(-st*lerp(dm,Math.max(dm,.34),sld)+.55*sld*trav,-T.lock,T.lock);c.d+=clamp(want-c.d,-dt*7,dt*7)}
