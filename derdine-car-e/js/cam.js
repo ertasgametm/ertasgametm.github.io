@@ -41,7 +41,7 @@ void main(){vec3 D=normalize(wv),rt=normalize(cross(D,vec3(0.,1.,0.))),up=cross(
  {float y=smoothstep(.55,.0,u.y);c=mix(c,(ort*.35+isk*.5),(1.-A)*.0);A=max(A,.0);c+=0.*y;}
 #ifdef ON
  // cam kenarındaki siyah bant ve noktaları
- {float e=min(min(u.x,1.-u.x)*sz.x,min(u.y*1.2,(1.-u.y))*sz.y);float t=smoothstep(.030,.024,e);vec2 g=fract(m/.0062)-.5;float bo=smoothstep(.030,.052,e);float nk=smoothstep(.02,-.02,length(g)-mix(.55,.05,bo))*step(e,.052);float ay=smoothstep(.0,.004,.045-abs(u.x-.5)*sz.x)*smoothstep(.0,.004,.075-(1.-u.y)*sz.y);t=max(max(t,nk),ay);c=mix(c,ort*.035+isk*.02,t);A=max(A,t);}
+ {float e=min(min(u.x,1.-u.x)*sz.x,min(u.y*1.2,(1.-u.y))*sz.y);float t=smoothstep(.030,.024,e);vec2 g=fract(m/.0062)-.5;float bo=smoothstep(.030,.052,e);float nk=(1.-bo)*.55*step(e,.052);float ay=smoothstep(.0,.004,.045-abs(u.x-.5)*sz.x)*smoothstep(.0,.004,.075-(1.-u.y)*sz.y);t=max(max(t,nk),ay);c=mix(c,ort*.035+isk*.02,t);A=max(A,t);}
 #endif
  if(A<.004)discard;gl_FragColor=vec4(c,A);}`;
 const mat=(on,w,h)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,defines:on?{ON:1,KP:'1.22'}:{KP:'.86'},uniforms:{...C,sz:{value:new THREE.Vector2(w,h)}},vertexShader:`varying vec2 u;varying vec3 wv;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);wv=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:FS});

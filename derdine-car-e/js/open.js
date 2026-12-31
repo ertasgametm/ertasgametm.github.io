@@ -161,7 +161,7 @@ function ham(x,z,q){const d=q.d-HRW-1.2,n=nz(x/260,z/260)*.60+nz(x/97+9,z/97)*.2
   return lerp(y,-30,su(x,z,q.d))-.06}
 /* göl yolunun boyuna yüksekliği: arazinin yumuşatılmışı */
 for(const y of YOL2){let h=y.p.map((p,i)=>{const q=yakin(p.x,p.z);return q.d<HRW+1?0:Math.max(ham(p.x,p.z,q),GY+1.1)*smooth(HRW,HRW+26,q.d)});for(let k=0;k<26;k++)h=h.map((v,i)=>{const a=h[y.kp?(i+1)%y.N:Math.min(y.N-1,i+1)],b=h[y.kp?(i+y.N-1)%y.N:Math.max(0,i-1)];return(a+b+v*2)/4});y.y=h}
-{const a=YOL2[0].y,b=YOL2[1],c=YOL2[2];const ba=(y,i,h)=>{for(let k=0;k<14;k++){const j=i?y.N-1-k:k;if(j>=0)y.y[j]=lerp(h,y.y[j],smooth(0,13,k))}};ba(b,1,a[0]);const m=yakin2(1716,900);ba(c,0,a[m.r===0?m.i:0])}
+{const a=YOL2[0].y,b=YOL2[1],c=YOL2[2];const ba=(y,i,h)=>{for(let k=0;k<14;k++){const j=i?y.N-1-k:k;if(j>=0)y.y[j]=lerp(h,y.y[j],smooth(0,13,k))}};ba(b,1,a[0]);let mi=0,md=1e12;YOL2[0].p.forEach((p,i)=>{const d=(p.x-c.p[0].x)**2+(p.z-c.p[0].z)**2;if(d<md){md=d;mi=i}});ba(c,0,a[mi])}
 const yol2M=new THREE.ShaderMaterial({uniforms:{...U,...D},side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,vertexShader:`varying vec3 w;varying vec2 q;varying vec3 N;void main(){w=(modelMatrix*vec4(position,1.)).xyz;q=uv;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:GOL+HAVA+`
 varying vec3 w,N;varying vec2 q;uniform sampler2D tN,tY,tYn,tY2;uniform float bK,time,wetK,day;uniform vec3 hp,amb,sun,sunC;uniform vec2 hd;
 ${KRO}
@@ -204,7 +204,7 @@ const zemM=std({roughness:.96,metalness:0});zemM.onBeforeCompile=s=>{Object.assi
 const ROW=[.75,2.0,3.4,5.2,7,9.5,12.5,16,20,26,34,46,64,88,120].map(v=>v+HRW);
 const serY={};for(const s of[-1,1]){const g=rib((ss,k)=>(s>0?ROW:[...ROW].reverse()).map(l=>{const p=hp[k],t=ht[k],x=p.x-t.z*l*s,z=p.z+t.x*l*s;return[l*s,terr(x,z,{d:l,s:ss%HL,sd:s}),0]}),0,0,HN,2),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,Math.abs(uv.getX(i)),1e3);A(g,zemM)}
 /* göl yolu: asfalt, kenarında kendi arazi şeridi */
-const R2=[-46,-34,-25,-18,-13,-9.5,-7,-5.4,-4.4,-3.7];for(const y of YOL2){const n=y.kp?y.N:y.N-1,kos=(rows,yu,uz)=>{const pos=[],uv=[],ix=[],m=rows.length;for(let i=0;i<=n;i++){const k=i%y.N,p=y.p[k],t=y.t[k];for(const l of rows){const x=p.x-t.z*l,z=p.z+t.x*l;pos.push(x,yu(x,z,k,l),z);uv.push(...uz(x,z,l,i))}}for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+m;ix.push(a,a+1,b,b,a+1,b+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g};
+const R2=[-46,-34,-25,-18,-13,-9.5,-7,-5.4,-4.4,-3.7];for(const y of YOL2){const n=y.kp?y.N:y.N-1,kos=(rows,yu,uz)=>{const pos=[],uv=[],ix=[],m=rows.length;for(let i=0;i<=n;i++){const k=i%y.N,p=y.p[k],t=y.t[k];for(const l of rows){const x=p.x-t.z*l,z=p.z+t.x*l;pos.push(x,yu(x,z,k,l),z);uv.push(...uz(x,z,l,i))}}const yon=(a,b,c)=>(pos[b*3]-pos[a*3])*(pos[c*3+2]-pos[a*3+2])-(pos[b*3+2]-pos[a*3+2])*(pos[c*3]-pos[a*3]);for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+m;for(const t of[[a,a+1,b],[b,a+1,b+1]])if(yon(...t)<-.02)ix.push(...t)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g};
  for(const s of[-1,1])A(kos(s<0?R2:R2.map(v=>-v).reverse(),(x,z,k,l)=>{const q=yakin(x,z);return q.d<HRW+1.2?-.4:terr(x,z,q)-(Math.abs(l)>40?.5:0)-.02},(x,z,l)=>[yakin(x,z).d,Math.abs(l)]),zemM);
  const g=kos([-3.95,-2,0,2,3.95],(x,z,k,l)=>y.y[k]+.035-l*l*.0022,(x,z,l,i)=>[l,i*4+(y===YOL2[0]?0:1e4)]);const m=new THREE.Mesh(g,yol2M);m.layers.set(1);m.frustumCulled=false;acik.add(m)}
 /* orta refüj: çim */
@@ -218,10 +218,17 @@ const yigK=(p,l)=>{const a=Math.abs(l);if(a<3.7||a>6.6)return 0;const n=nz(p.x/3
 const yigin=(x,z,q,r)=>{if(!HV.kar)return 0;let h=q.d<HRW+4&&!(r.d<9)?yigO(q.s2,Math.abs(q.l),q.sd):0;if(r.d<6.6&&q.d>HRW+3)h=Math.max(h,yigK({x,z},r.l));return h};
 /* Tekerleğin altındaki zemin */
 const izY=(x,z)=>{for(const g of IZG){if(x<=g.x0||x>=g.x1||z<=g.z0||z>=g.z1)continue;const u=(x-g.x0)/(g.x1-g.x0)*g.nx,v=(z-g.z0)/(g.z1-g.z0)*g.nZ,i=Math.min(g.nx-1,u|0),j=Math.min(g.nZ-1,v|0),W=g.nx+1,a=g.h[j*W+i],b=g.h[(j+1)*W+i],c=g.h[(j+1)*W+i+1],d=g.h[j*W+i+1];if(Math.min(a,b,c,d)<-45)continue;const f=u-i,k=v-j;return f+k<1?a+(d-a)*f+(b-a)*k:c+(b-c)*(1-f)+(d-c)*(1-k)}return terr(x,z)};
+/* Ekranda çizilen arazinin üçgenleri: araba tam olarak görünen zemine basar */
+const ZH=10,ZX=-900,ZZ=-1500,ZW=480;let zB=null,zN,zT,zP=[];
+export function zeminKur(){const M=[];acik.traverse(m=>{if(m.isMesh&&m.material===zemM&&!m.userData.uzak)M.push(m)});let n=0;for(const m of M)n+=m.geometry.index.count/3;zT=new Float32Array(n*9);const Hd=new Int32Array(ZW*ZW).fill(-1),N=[],Q=[];let t=0;
+  for(const m of M){const P=m.geometry.attributes.position,I=m.geometry.index.array,ox=m.position.x,oy=m.position.y,oz=m.position.z;for(let i=0;i<I.length;i+=3){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const o=t*9;for(let k=0;k<3;k++){const j=I[i+k],x=P.getX(j)+ox,z=P.getZ(j)+oz;zT[o+k*3]=x;zT[o+k*3+1]=P.getY(j)+oy;zT[o+k*3+2]=z;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
+    if(x1<ZX||x0>ZX+ZW*ZH||z1<ZZ||z0>ZZ+ZW*ZH)continue;for(let a=Math.max(0,Math.floor((x0-ZX)/ZH));a<=Math.min(ZW-1,Math.floor((x1-ZX)/ZH));a++)for(let c=Math.max(0,Math.floor((z0-ZZ)/ZH));c<=Math.min(ZW-1,Math.floor((z1-ZZ)/ZH));c++){const h=c*ZW+a;N.push(Hd[h]);Q.push(t);Hd[h]=N.length-1}t++}}
+  zB=Hd;zN=Int32Array.from(N);zP=Int32Array.from(Q)}
+const cizY=(x,z)=>{if(!zB)return null;const a=Math.floor((x-ZX)/ZH),c=Math.floor((z-ZZ)/ZH);if(a<0||c<0||a>=ZW||c>=ZW)return null;let e=null;for(let i=zB[c*ZW+a];i>=0;i=zN[i]){const o=zP[i]*9,ax=zT[o],az=zT[o+2],bx=zT[o+3],bz=zT[o+5],cx=zT[o+6],cz=zT[o+8],d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(d<1e-7&&d>-1e-7)continue;const u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d;if(u<-1e-4)continue;const v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d;if(v<-1e-4||u+v>1.0001)continue;const y=u*zT[o+1]+v*zT[o+4]+(1-u-v)*zT[o+7];if(e===null||y>e)e=y}return e};
 /* o: {y, tur: 0 asfalt 1 çim/toprak 2 köy yolu, su: derinlik} */
 export function yer(x,z,o={}){const q=yakin(x,z);const y=yer0(x,z,o,q);if(HV.kar&&q.d>HRW-1.5){const r=yakin2(x,z);o.r=r;const h=yigin(x,z,q,r);if(h>.001){o.y+=h;o.yig=h;if(h>.1)o.tur=1}}o.q=q;return y}
 function yer0(x,z,o,q){o.yig=0;o.r=null;const kp=q.s>BR[0]-10&&q.s<BR[1]+10;o.tur=0;o.su=0;o.d=q.d;if(q.d<HRW+.72||kp&&q.d<HRW+4){if(q.d<1.75&&!(q.s>BR[0]-26&&q.s<BR[1]+26)){o.tur=1;o.y=.20*smooth(1.75,.7,q.d)}else o.y=.02;return o}
-  const r=yakin2(x,z);if(r.d<3.95){o.tur=2;o.y=r.y+.035-r.l*r.l*.0022;return o}o.tur=1;o.y=q.d<136||r.d<36?terr(x,z,q,r):izY(x,z);const gk=x>1000&&x<1820&&z>200&&z<980?golK(x,z):2,w=gk<1.06?GY:YW;if(o.y<w)o.su=w-o.y;return o}
+  const r=yakin2(x,z);if(r.d<3.95){o.tur=2;o.y=r.y+.035-r.l*r.l*.0022;return o}o.tur=1;o.y=cizY(x,z)??(q.d<136||r.d<36?terr(x,z,q,r):izY(x,z));const gk=x>1000&&x<1820&&z>200&&z<980?golK(x,z):2,w=gk<1.06?GY:YW;if(o.y<w)o.su=w-o.y;return o}
 export const y2=(x,z)=>yakin2(x,z);
 /* su */
 {const wt=new THREE.Mesh(new THREE.PlaneGeometry(12000,18000).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{...U,...D},vertexShader:`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:HAVA+`
@@ -419,4 +426,6 @@ export function bol(m,h=0){const g=m.geometry,P=g.attributes.position;if(!h){g.c
 for(const m of[...acik.children])if(m.isMesh&&!m.isInstancedMesh&&!m.geometry.isInstancedBufferGeometry&&m!==sky&&!m.frustumCulled&&m.geometry.attributes.position.count>2500)bol(m);
 /* uzak ağaç, çalı ve ot kareleri kapatılır */
 const KARE=acik.children.filter(m=>m.userData.uz);let krN=0;export function kareler(p){if(krN++%12)return;for(const m of KARE){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-p.x,b.center.z-p.z)-b.radius<m.userData.uz}}
-export {BR,HAVA,yakin2,yigin,hp,ht,HN,HS,TRAF as TRF,kamU,mod,ds,HRW,GOK};
+export {zemM as zemMat,yol2M as yol2Mat,BR,HAVA,yakin2,yigin,hp,ht,HN,HS,TRAF as TRF,kamU,mod,ds,HRW,GOK};
+
+zeminKur();

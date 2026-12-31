@@ -270,22 +270,7 @@ const lampL=[0,1,2,3].map(()=>{const l=new THREE.PointLight(0xfff0d8,0,34,1.6);s
 /* ---------- Garaj ---------- */
 const GAR={x:-700,z:0};
 const garage=new THREE.Group();garage.position.set(GAR.x,0,GAR.z);garage.visible=false;scene.add(garage);
-{const add=(g,m,x,y,z,ry=0)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.rotation.y=ry;garage.add(q);return q};
-  const wt=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#3b4046';g.fillRect(0,0,w,h);for(let i=0;i<300;i++){g.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,255,255'},.014)`;g.beginPath();g.arc(rnd()*w,rnd()*h,20+rnd()*90,0,7);g.fill()}g.fillStyle='rgba(0,0,0,.5)';for(let x=0;x<w;x+=256)g.fillRect(x,0,4,h);g.fillRect(0,h*.48,w,4);
-    g.fillStyle='#23272c';g.fillRect(0,h*.80,w,h*.2);g.fillStyle='#a3201a';g.fillRect(0,h*.785,w,9)});
-  const W=new THREE.MeshStandardMaterial({map:wt,roughness:.72}),dk=new THREE.MeshStandardMaterial({color:0x1a1d21,roughness:.7}),rd=new THREE.MeshStandardMaterial({color:0x8d1712,roughness:.35,metalness:.3}),mt=new THREE.MeshStandardMaterial({color:0x8a9096,roughness:.3,metalness:.9}),rb=new THREE.MeshStandardMaterial({color:0x0d0d0e,roughness:.8}),sm2=new THREE.MeshStandardMaterial({color:0x4c5359,roughness:.6,metalness:.2});
-  add(new THREE.PlaneGeometry(24,5.4),W,0,2.7,-9);add(new THREE.PlaneGeometry(24,5.4),W,0,2.7,9,Math.PI);add(new THREE.PlaneGeometry(18,5.4),W,-12,2.7,0,Math.PI/2);add(new THREE.PlaneGeometry(18,5.4),W,12,2.7,0,-Math.PI/2);
-  const cl=add(new THREE.PlaneGeometry(24,18),dk,0,5.4,0);cl.rotation.x=Math.PI/2;
-  const lt=new THREE.MeshBasicMaterial({color:new THREE.Color(3.4,3.5,3.7)});for(const x of[-7.2,-2.4,2.4,7.2])for(const z of[-3.4,3.4])add(new THREE.BoxGeometry(.22,.07,4.6),lt,x,5.05,z);
-  for(const x of[-7.2,-2.4,2.4,7.2])add(new THREE.BoxGeometry(.4,.1,11.8),dk,x,5.13,0);
-  const sg=canvasTex(1024,160,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#fff';c.font='800 130px "Saira Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ERTAŞ GAME',w/2,h/2+8)});
-  const sm=new THREE.MeshBasicMaterial({map:sg,transparent:true,color:new THREE.Color(.95,.95,.95)});add(new THREE.PlaneGeometry(6.4,1),sm,0,3.75,-8.95);add(new THREE.PlaneGeometry(6.4,1),sm,11.95,3.75,0,-Math.PI/2);
-  // kepenk, dolaplar, lastikler, kaldıraç
-  for(let i=0;i<16;i++)add(new THREE.BoxGeometry(6,.20,.06),sm2,-3.5,.14+i*.235,8.93);
-  const cab=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;const b=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.15,.65),rd);b.position.y=.68;g.add(b);for(let i=0;i<5;i++){const h=new THREE.Mesh(new THREE.BoxGeometry(1.45,.03,.03),mt);h.position.set(0,.28+i*.21,.34);g.add(h)}const t=new THREE.Mesh(new THREE.BoxGeometry(1.8,.05,.75),mt);t.position.y=1.28;g.add(t);garage.add(g)};
-  cab(-6.5,-8.4,0);cab(-4.6,-8.4,0);cab(7.2,-8.4,0);cab(11.4,-4.6,-Math.PI/2);cab(-11.4,3.5,Math.PI/2);
-  const tr=new THREE.TorusGeometry(.26,.115,12,28).rotateX(Math.PI/2);for(const[x,z,n]of[[9.6,-8.2,5],[10.4,-8.2,4],[-11.2,-7.9,5],[-10.4,-8.2,3],[11.2,6.8,4]])for(let i=0;i<n;i++)add(tr,rb,x,.13+i*.23,z);
-  for(const x of[-8.6,8.6])for(const z of[-5,5]){add(new THREE.BoxGeometry(.35,5.4,.35),dk,x*1.3,2.7,z)}}
+// içi garaj.js dosyasında
 
 /* ---------- Yağmur, su püskürmesi, kıvılcım ---------- */
 const rain=(()=>{const n=1500,g=new THREE.InstancedBufferGeometry(),b=new Float32Array(n*3);for(let i=0;i<n*3;i++)b[i]=rnd();
@@ -314,11 +299,13 @@ const spray=particles(900,false),sparks=particles(140,true);
 const comp=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
 comp.addPass(new RenderPass(scene,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.42,.62,1.0);comp.addPass(bloom);
-const lens=new ShaderPass({uniforms:{tDiffuse:{value:null},k:{value:0},time:{value:0},cy:{value:.52},sp:{value:new THREE.Vector4(0,0,0,1.7)},sc:{value:new THREE.Color(1,.8,.5)}},vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
-uniform sampler2D tDiffuse;uniform float k,time,cy;uniform vec4 sp;uniform vec3 sc;varying vec2 u;
+/* hesaplanamayan tek bir nokta parlama ile bütün ekrana yayılıp kareyi karartmasın */
+{const m=bloom.materialHighPassFilter,a='vec4 texel = texture2D( tDiffuse, vUv );';if(m.fragmentShader.includes(a))m.fragmentShader=m.fragmentShader.replace(a,a+'if(!(texel.r+texel.g+texel.b<1e5))texel=vec4(0.);');else console.warn('parlama korumasi')}
+const lens=new ShaderPass({uniforms:{tDiffuse:{value:null},k:{value:0},time:{value:0},cy:{value:.52},sp:{value:new THREE.Vector4(0,0,0,1.7)},sc:{value:new THREE.Color(1,.8,.5)},net:{value:0},px:{value:new THREE.Vector2(.001,.001)}},vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
+uniform sampler2D tDiffuse;uniform float k,time,cy;uniform vec4 sp;uniform vec3 sc;uniform float net;uniform vec2 px;varying vec2 u;
 float lm(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;return max(c.r,max(c.g,c.b));}
 float hal(vec2 p,vec2 c,float r){return smoothstep(r,r*.55,length((p-c)*vec2(sp.w,1.)));}void main(){vec2 c=vec2(.5,cy),d=u-c;float e=smoothstep(.16,.62,length(d));
- float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 s=vec3(0.);for(int i=0;i<7;i++){float t=(float(i)+j)/7.;s+=texture2D(tDiffuse,u-d*t*k*e).rgb;}s/=7.;
+ float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 s=vec3(0.);if(k*e<.0006){s=texture2D(tDiffuse,u).rgb;if(!(s.r+s.g+s.b<1e5))s=vec3(.2);if(net>.01){vec3 a=texture2D(tDiffuse,u+vec2(px.x,0.)).rgb,b=texture2D(tDiffuse,u-vec2(px.x,0.)).rgb,c2=texture2D(tDiffuse,u+vec2(0.,px.y)).rgb,d2=texture2D(tDiffuse,u-vec2(0.,px.y)).rgb;vec3 mn=min(s,min(min(a,b),min(c2,d2))),mx=max(s,max(max(a,b),max(c2,d2)));s=clamp(s+(s-(a+b+c2+d2)*.25)*net*1.6,mn*.9,mx*1.12);}}else{for(int i=0;i<7;i++){float t=(float(i)+j)/7.;s+=texture2D(tDiffuse,u-d*t*k*e).rgb;}s/=7.;}
  float ab=.0009*e;s.r=mix(s.r,texture2D(tDiffuse,u+d*ab).r,.35);
  if(sp.z>.01){vec2 q=sp.xy,in1=step(abs(q-.5),vec2(.5));float vs=0.;for(int i=0;i<6;i++){float a=float(i)*1.047;vs+=smoothstep(1.6,3.6,lm(clamp(q+vec2(cos(a),sin(a)*1.7)*.008,.002,.998)));}vs*=in1.x*in1.y/6.;
   vec2 dv=(q-u)/12.;float g=0.;for(int i=0;i<12;i++){vec2 p=u+dv*(float(i)+j);g+=min(max(lm(clamp(p,.001,.999))-1.35,0.),2.5)*(1.-float(i)/16.)*smoothstep(.60,.0,length((p-q)*vec2(sp.w,1.)));}s+=sc*g*.030*sp.z;
@@ -327,8 +314,12 @@ float hal(vec2 p,vec2 c,float r){return smoothstep(r,r*.55,length((p-c)*vec2(sp.
 comp.addPass(lens);comp.addPass(new OutputPass());
 
 /* ---------- Kalite: telefon zorlanırsa çözünürlük düşer ---------- */
-const TIER=[1.8,1.5,1.25,1.05,.9];const Q={tier:matchMedia('(pointer:coarse)').matches?1:0};
-function size(){const w=view.w,h=view.h,ms=Q.tier>2?2:4;for(const t of[comp.renderTarget1,comp.renderTarget2])if(t.samples!==ms){t.samples=ms;t.dispose()}const r=Math.min(devicePixelRatio||1,TIER[Q.tier])*(Q.ss||1);renderer.setPixelRatio(r);renderer.setSize(w,h,false);comp.setPixelRatio(r);comp.setSize(w,h);
+const PCM=!matchMedia('(pointer:coarse)').matches;
+/* telefonda: ekran yoğunluğuna göre. Bilgisayarda: gerçek nokta sayısına göre (milyon nokta), çünkü ekran yoğunluğu 1 olunca eski ayar yükü hiç azaltmıyordu */
+const TIER=[1.8,1.5,1.25,1.05,.9],MP=[9,2.3,1.35,.92,.62];const Q={tier:PCM?1:1,oran:1};
+function size(){const w=view.w,h=view.h,T=Q.tier,ms=T>3?0:T>1&&PCM||T>2?2:4;for(const t of[comp.renderTarget1,comp.renderTarget2])if(t.samples!==ms){t.samples=ms;t.dispose()}const D=devicePixelRatio||1;let r=Math.min(D,TIER[T])*(Q.ss||1);if(PCM){const q=Math.sqrt(MP[T]*1e6/(w*h));r=Math.min(Math.min(D,2)*(Q.ss||1),q)}Q.oran=r/D;lens.uniforms.net.value=Q.oran<.97?.55*Math.min(1,(1-Q.oran)*2.4):0;
+  const sr=PCM?(T>1?1536:2048):(T>2?1024:1536);if(sunL.shadow.mapSize.x!==sr){sunL.shadow.mapSize.set(sr,sr);sunL.shadow.map?.dispose();sunL.shadow.map=null;U.shR.value=sr}
+  renderer.setPixelRatio(r);renderer.setSize(w,h,false);comp.setPixelRatio(r);comp.setSize(w,h);lens.uniforms.px.value.set(1/(w*r),1/(h*r));
   cam.aspect=w/h;mirrorRT.setSize(Math.round(w*r*.5),Math.round(h*r*.5));spray.m.uniforms.sc.value=sparks.m.uniforms.sc.value=h*r*.9}
 
 /* ---------- Yansıma kamerası (y=0 düzlemi) ---------- */
@@ -343,7 +334,7 @@ const interiorRnd=rnd;
 const nightEnv=scene.environment;
 /* Arabanın kaportasına gerçek çevre yansır: her karede küpün bir yüzü yeniden çizilir */
 const kupRT=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),kupC=new THREE.CubeCamera(.6,3200,kupRT);kupC.coordinateSystem=renderer.coordinateSystem;kupC.updateCoordinateSystem();kupC.children.forEach(c=>c.layers.set(3));for(const l of[hemi,sunL,...lampL])l.layers.enable(3);U.tKup.value=kupRT.texture;let kupN=0,kupH=0,kupT=0;
-function kup(x,y,z,on,yr){if(!on||Q.tier>3){U.kupK.value=0;kupH=0;return}if(kupH>=6&&(Q.tier>1||yr)&&(kupT^=1))return;kupC.position.set(x,y,z);kupC.updateMatrixWorld(true);const tm=renderer.toneMapping,rt=renderer.getRenderTarget();renderer.toneMapping=THREE.NoToneMapping;const k=kupH<6?6:1;for(let i=0;i<k;i++){const f=kupN++%6;if(kupH>=6&&f===3&&Q.tier>1)continue;renderer.setRenderTarget(kupRT,f);renderer.clear();renderer.render(scene,kupC.children[f]);if(kupH<6)kupH++}renderer.setRenderTarget(rt);renderer.toneMapping=tm;U.kupK.value=1}
+function kup(x,y,z,on,yr){if(!on||Q.tier>3){U.kupK.value=0;kupH=0;return}if(kupH>=6&&(kupT=(kupT+1)%(Q.tier>1?3:yr?2:1)))return;kupC.position.set(x,y,z);kupC.updateMatrixWorld(true);const tm=renderer.toneMapping,rt=renderer.getRenderTarget();renderer.toneMapping=THREE.NoToneMapping;const k=kupH<6?6:1;for(let i=0;i<k;i++){const f=kupN++%6;if(kupH>=6&&f===3&&Q.tier>1)continue;renderer.setRenderTarget(kupRT,f);renderer.clear();renderer.render(scene,kupC.children[f]);if(kupH<6)kupH++}renderer.setRenderTarget(rt);renderer.toneMapping=tm;U.kupK.value=1}
 function gece(){FOG.setRGB(.020,.027,.042);scene.fog.color.copy(FOG);scene.fog.density=FOGD;hemi.color.set(0x8fa6c4);hemi.groundColor.set(0x14161a);hemi.intensity=.55;sunL.color.set(0xaebfdc);sunL.intensity=.30;gol.dir.set(.32,.92,.24).normalize();gol.yar=36;U.shN.value=1;lens.uniforms.sp.value.z=0;scene.environment=nightEnv;scene.environmentIntensity=.95;renderer.toneMappingExposure=1.15}
 export {particles,kup,yerY,ground,gece,gol,golge,hemi,sunL,FOG,nightEnv,noiseTex,mirrorRT,interiorRnd as rnd,THREE,mergeGeometries,HW,WALL,LAMP,$,view,clamp,lerp,smooth,renderer,scene,cam,LEN,N,DS,P,T,K,wrap,at,TUN,inTun,canvasTex,softTex,U,lamps,startLights,lampL,city,garage,GAR,rain,spray,sparks,comp,bloom,lens,Q,TIER,size,mirror};
 

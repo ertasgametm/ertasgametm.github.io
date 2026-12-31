@@ -38,6 +38,6 @@ Araba modelleri küçültüldü ve parçalara ayrıldı.
 | [1996 BMW 320i STW](https://sketchfab.com/3d-models/1996-bmw-320i-stw-fina-f469be8bc2e24b6a91e32e1c77dd8bf0) | Dave Love | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [BMW M3 GTR](https://sketchfab.com/3d-models/bmw-m3-gtr-26ca15169b704081861cb402c382b388) | Kevin Love | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-Gökyüzü, zemin ve ağaçlar: [Poly Haven](https://polyhaven.com) (CC0). Sesler: [Freesound](https://freesound.org) kayıtlarından düzenlendi (CC0). 3D motoru: [three.js](https://threejs.org) (MIT). Yazı tipi: Saira Condensed (OFL).
+El modeli: [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) (MIT). Gökyüzü, zemin ve ağaçlar: [Poly Haven](https://polyhaven.com) (CC0). Sesler: [Freesound](https://freesound.org) kayıtlarından düzenlendi (CC0). 3D motoru: [three.js](https://threejs.org) (MIT). Yazı tipi: Saira Condensed (OFL).
 
 Oyun ücretsizdir ve ticari değildir. Araba markalarıyla bir bağı yoktur.
