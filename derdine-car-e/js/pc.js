@@ -19,6 +19,7 @@ export function kur(o){
   let ip=null;function ipucu(){ip?.remove();const k=pad()&&son==='kol';ip=E('div',{id:'ipuc',textContent:k?'RT gaz · LT fren · A el freni · Y kamera · F1 bütün tuşlar':'W gaz · S fren · A D direksiyon · Boşluk el freni · C kamera · F1 bütün tuşlar'});$('hud').append(ip);const q=ip;setTimeout(()=>q.style.opacity=0,7000);setTimeout(()=>q.remove(),7800)}
   const tam=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen?.();else d.documentElement.requestFullscreen?.().catch(()=>o.say('Tam ekran için F11 tuşuna bas',1.6))};
   if(PC){const b=E('button',{textContent:'Tam ekran',onclick:tam});document.querySelector('#home nav').append(b)}
+  if(PC&&window.SURUM?.acik&&location.protocol==='https:')document.querySelector('#home nav').append(E('button',{textContent:'Windows için indir',onclick(){location.href='indir/Derdine-car-e-Windows.exe'}}));
 
   /* ---------- menülerde gezinme ---------- */
   const ekran=()=>L||D||$(o.scr==='hud'&&!$('mzb').hidden?'mzb':o.scr),dug=()=>[...ekran().querySelectorAll('button,input')].filter(b=>!b.disabled&&b.offsetParent!==null&&b.getClientRects().length);

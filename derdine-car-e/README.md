@@ -4,6 +4,8 @@ Tarayıcıda oynanan ücretsiz 3D araba sürüş oyunu. Otoyol, asma köprü, g�
 
 **Oyna:** https://ertasgametm.github.io/derdine-car-e/
 
+**Windows 10 ve 11 için indir:** [Derdine-car-e-Windows.exe](https://ertasgametm.github.io/derdine-car-e/indir/Derdine-car-e-Windows.exe) (32 MB). Çift tıkla, oyun kendi penceresinde açılır. Kurulum ve internet gerekmez. Dosya imzasız olduğu için Windows ilk açılışta uyarı gösterebilir.
+
 ## Bilgisayarda tuşlar
 
 | Tuş | İş |
