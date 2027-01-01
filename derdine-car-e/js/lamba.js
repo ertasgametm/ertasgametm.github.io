@@ -33,10 +33,10 @@ f500:{a:[[0,.468,.502,.042,.033,0,.8],[1,.468,.502,.042,.033,0],[2,.468,.572,.04
 /* adı lamba olmayan ama lamba camı olan parçalar */
 export const EK={e92:/TAILLIGHTS|HEADLIGHTS_(BLINKER|CIRCLES|LENS)|BLINKER_REFLECT|LIGHTS_EMISSIVE/,mus65:/^detail0[12]$|^textured$|^textur01$/,ltd:/real light white|turn signal/,raptor:/deng/};
 const NK=11;
-export const bosK=()=>({value:new Float32Array(8)});           // [park, stop, sol sinyal, sağ sinyal, geri, kısa, uzun, gündüz]
+export const bosK=()=>({value:new Float32Array(8),far:{value:new THREE.Vector3(1,1,1)}});           // [park, stop, sol sinyal, sağ sinyal, geri, kısa, uzun, gündüz]
 const kay=(id,y)=>{const A=(R[id]||R.e36)[y],p=[],s=[];for(let i=0;i<NK;i++){const q=A[i];p.push(new THREE.Vector4(...(q?[q[1],q[2],q[3],q[4]]:[9,9,.01,.01])));s.push(new THREE.Vector3(...(q?[q[0],q[5],q[6]??1]:[0,0,0])))}return[p,s]};
 const PB=`
-uniform vec4 lA[${NK}],lO[${NK}];uniform vec3 lAs[${NK}],lOs[${NK}];uniform float lK[8];uniform float lT;
+uniform vec4 lA[${NK}],lO[${NK}];uniform vec3 lAs[${NK}],lOs[${NK}];uniform float lK[8];uniform float lT;uniform vec3 lF;
 /* cam içindeki prizma dokusu: 0..1 */
 float prz(vec2 p,float ince){vec2 q=fract(p/ince)-.5;float d=max(abs(q.x),abs(q.y));return .55+.45*smoothstep(.5,.08,length(q))-.30*smoothstep(.40,.5,d);}
 vec3 lamba(vec3 o,float lum){bool on=o.z>0.;vec2 p=vec2(abs(o.x),o.y);vec3 c=vec3(0.);
@@ -46,6 +46,7 @@ vec3 lamba(vec3 o,float lum){bool on=o.z>0.;vec2 p=vec2(abs(o.x),o.y);vec3 c=vec
   if(t<.5)g=lK[0];else if(t<1.5)g=lK[1];else if(t<2.5||t>6.5){g=o.x>0.?lK[2]:lK[3];if(t<2.5){k=vec3(1.,.30,.012);ck=vec3(1.,.52,.10);
     if(a.z>.09)g*=smoothstep(0.,.12,lT*1.5-(a.x+a.z-p.x<0.?0.:1.-(a.x+a.z-p.x)/(2.*a.z)));}}
   else if(t<3.5){g=lK[4];k=vec3(.95,.96,1.);ck=vec3(1.);}else if(t<4.5){g=lK[5];k=vec3(1.,.95,.86);ck=vec3(1.,.98,.92);}else if(t<5.5){g=lK[6];k=vec3(1.,.96,.88);ck=vec3(1.);}else{g=lK[7];if((o.x>0.?lK[2]+lK[3]*0.:lK[3])>.01)g*=.12;k=vec3(.90,.95,1.);ck=vec3(1.);}
+  if(t>3.5&&t<6.5){k*=lF;ck=mix(ck,ck*lF,.85);}   // far rengi
   if(g<.002)continue;float dt=mix(.42,1.25,lum);c+=m*g*s.z*dt*(k*(.40+.60*cek)+ck*cek*cek*cek*1.9);}
  return c;}`;
 /* 301'in lambaları: her parça kendi rengi, kendi iç dokusu (d: doku satırı) ve kendi ışık payıyla (g) */
@@ -57,8 +58,13 @@ export function lambaMat(q,K,id,tip){const duz=!q.map,kir=q.e?.c?q.e.c[0]>(q.e.c
   const oz=id==='p301'&&P3[(q.e?.nm||'').replace(/\W.*$/,'')];
   if(oz){m.color.setRGB(...oz.c);m.roughness=oz.r;m.metalness=oz.m||0;m.clearcoat=oz.k??1}
   else if(duz)m.color.setRGB(...(tur?[.42,.13,.01]:kir||tip==='tail'?[.20,.006,.007]:[.42,.43,.45]));if(q.n)m.normalMap=q.n;
-  const[a,as]=kay(id,'a'),[o,os]=kay(id,'o'),un={lA:{value:a},lAs:{value:as},lO:{value:o},lOs:{value:os},lK:K,lT:UU.sinT},yuv=/^(p301|ltd|mustang65|mus65|e36|bri|sl|spi|f500|e190|uno)$/.test(id);
+  const[a,as]=kay(id,'a'),[o,os]=kay(id,'o'),un={lA:{value:a},lAs:{value:as},lO:{value:o},lOs:{value:os},lK:K,lT:UU.sinT,lF:K.far},yuv=/^(p301|ltd|mustang65|mus65|e36|bri|sl|spi|f500|e190|uno)$/.test(id);
   m.userData.ck='lm'+(duz?1:0)+(yuv?1:0)+(oz?q.e.nm:'');m.customProgramCacheKey=()=>m.userData.ck;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,un);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 oP;\n'+PB).replace('#include <color_fragment>',`#include <color_fragment>\nfloat lm_=clamp(dot(diffuseColor.rgb,vec3(.4,.4,.2))*2.2,0.,1.);${oz?`{vec2 p=oP.xy+vec2(oP.z*.35,0.);float z=1.;${oz.d||''}diffuseColor.rgb*=z;lm_=z;}`:duz?`{float z=prz(oP.xy+vec2(oP.z*.35,0.),${yuv?'.0125':'.0085'});${yuv&&!kir?'z*=.70+.30*sin(oP.x*420.);':''}diffuseColor.rgb*=.45+.75*z;lm_=z;}`:'diffuseColor.rgb*=.80;'}`)
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lamba(oP,lm_)'+(oz?'*'+oz.g.toFixed(2):'')+';')};return m}
+
+/* far gövdesi ayrı parça olmayan modellerde ışık far camında yanar */
+export const CAMFAR=new Set(['g63','may','eqc','a8']);
+export function camLamba(m,K,id){const o=m.onBeforeCompile,k=m.customProgramCacheKey,[a,as]=kay(id,'a'),[q,qs]=kay(id,'o'),un={lA:{value:a},lAs:{value:as},lO:{value:q},lOs:{value:qs},lK:K,lT:UU.sinT,lF:K.far};m.onBeforeCompile=(s,r)=>{o.call(m,s,r);Object.assign(s.uniforms,un);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 oP;\n'+PB).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(oP.z>.6){vec3 ly=lamba(oP,.72+.28*sin(oP.x*300.));totalEmissiveRadiance+=ly;diffuseColor.a=max(diffuseColor.a,clamp(max(ly.r,max(ly.g,ly.b))*.55,0.,.96));}')};m.customProgramCacheKey=()=>'cf'+k.call(m);return m}

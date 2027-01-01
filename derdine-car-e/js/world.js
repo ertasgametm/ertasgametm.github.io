@@ -64,7 +64,7 @@ const haloTex=canvasTex(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64
 
 /* ---------- Islak yol ---------- */
 const mirrorRT=new THREE.WebGLRenderTarget(512,512,{type:THREE.HalfFloatType});
-const U={sinT:{value:0},yag:{value:0},ortu:{value:new THREE.Vector3(0,0,0)},kuyK:{value:0},tKup:{value:null},kupK:{value:0},kar:{value:new THREE.Vector4(0,0,0,0)},farK:{value:0},hp3:{value:new THREE.Vector3()},hd3:{value:new THREE.Vector3(0,0,1)},tR:{value:mirrorRT.texture},mR:{value:new THREE.Matrix4()},tN:{value:noiseTex},time:{value:0},fogC:{value:FOG},
+const U={sinT:{value:0},yag:{value:0},ortu:{value:new THREE.Vector3(0,0,0)},kuyK:{value:0},tKup:{value:null},kupK:{value:0},kar:{value:new THREE.Vector4(0,0,0,0)},farK:{value:0},farR:{value:new THREE.Vector3(1,1,1)},hp3:{value:new THREE.Vector3()},hd3:{value:new THREE.Vector3(0,0,1)},tR:{value:mirrorRT.texture},mR:{value:new THREE.Matrix4()},tN:{value:noiseTex},time:{value:0},fogC:{value:FOG},
   hp:{value:new THREE.Vector3()},hd:{value:new THREE.Vector2(0,1)},len:{value:LEN},wetK:{value:1},ringK:{value:1},tun:{value:new THREE.Vector2(TUN[0],TUN[1])},car:{value:new THREE.Vector4()},tA:{value:null},tC:{value:null},tS:{value:null},mS:{value:new THREE.Matrix4()},shK:{value:0},shR:{value:2048},shN:{value:0}};
 /* Asfalt: taş taneleri (yükseklik+eğim), çatlaklar, katran dikişleri, yağ lekesi */
 {const n=512,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#262626';g.fillRect(0,0,n,n);
