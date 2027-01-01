@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 // Çevre: çizici, pist, ıslak yol, şehir, tünel, garaj, yağmur, görüntü efektleri
+import {kur as engebeKur} from './engebe.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -24,7 +25,7 @@ let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene(); scene.background=FOG; scene.fog=new THREE.FogExp2(FOG,FOGD);
-const cam=new THREE.PerspectiveCamera(60,1,.1,900); cam.layers.enable(1); // katman 1: yansımada görünmeyenler
+const cam=new THREE.PerspectiveCamera(60,1,.1,900);engebeKur(THREE,renderer,cam); cam.layers.enable(1); // katman 1: yansımada görünmeyenler
 
 /* ---------- Pist ---------- */
 const ctrl=[[0,-170],[0,-40],[0,110],[8,235],[70,312],[165,318],[232,262],[238,175],[285,100],[352,35],[350,-62],[278,-112],[190,-98],[142,-150],[120,-235],[55,-272],[8,-240]];
@@ -83,7 +84,7 @@ float gol(vec3 p){if(shK<.01)return 1.;vec4 q=mS*vec4(p,1.);q.xyz/=q.w;vec2 b=mi
 `;
 const wet=road=>new THREE.ShaderMaterial({uniforms:U,defines:road?{ROAD:1}:{},vertexShader:`
 varying vec3 w;varying vec2 q;varying vec4 r;uniform mat4 mR;
-void main(){w=(modelMatrix*vec4(position,1.)).xyz;q=uv;r=mR*vec4(w,1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:`
+void main(){w=(modelMatrix*vec4(position,1.)).xyz;q=uv;r=mR*vec4(w,1.);gl_Position=EV(w);}`,fragmentShader:`
 ${GOL}
 varying vec3 w;varying vec2 q;varying vec4 r;uniform sampler2D tR,tN;uniform float shN;uniform float time,len,wetK,ringK;uniform vec2 tun;uniform vec4 car;uniform vec3 fogC,hp;uniform vec2 hd;
 float pool(vec2 p,float side,float off){float s=mod(q.y-off+15.,30.)-15.;float d=q.x-side*4.6;return exp(-(d*d/38.+s*s/60.));}
@@ -178,7 +179,7 @@ const trackDist=(x,z)=>{let d=1e9;for(let i=0;i<N;i+=3){const q=(P[i].x-x)**2+(P
   const mat=new THREE.ShaderMaterial({uniforms:{fogC:{value:FOG}},vertexShader:`
 varying vec3 l,w;varying vec3 n;varying vec3 sz;flat varying float id;
 void main(){sz=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
- l=position*sz;n=normal;id=fract(instanceMatrix[3].x*.137+instanceMatrix[3].z*.071);w=(instanceMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:`
+ l=position*sz;n=normal;id=fract(instanceMatrix[3].x*.137+instanceMatrix[3].z*.071);w=(instanceMatrix*vec4(position,1.)).xyz;gl_Position=EV(w);}`,fragmentShader:`
 varying vec3 l,w,n,sz;flat varying float id;uniform vec3 fogC;
 float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 void main(){vec3 c=mix(vec3(.010,.012,.016),vec3(.026,.023,.021),id);
@@ -287,7 +288,7 @@ const yerY={v:0};
 function particles(n,add,yk=0){const g=new THREE.BufferGeometry(),pos=new Float32Array(n*3),dat=new Float32Array(n*2),col=new Float32Array(n*3);
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('dat',new THREE.BufferAttribute(dat,2));g.setAttribute('col',new THREE.BufferAttribute(col,3));
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:{value:softTex},sc:{value:500}},
-   vertexShader:`attribute vec2 dat;attribute vec3 col;uniform float sc;varying float a;varying vec3 c;void main(){vec4 v=modelViewMatrix*vec4(position,1.);a=dat.y*smoothstep(${yk?'.02,.10':'.6,3.'},-v.z);c=col;gl_Position=projectionMatrix*v;gl_PointSize=min(dat.x*sc/-v.z,${yk?'760.':'420.'});}`,
+   vertexShader:`attribute vec2 dat;attribute vec3 col;uniform float sc;varying float a;varying vec3 c;void main(){vec3 pE=position;pE.y+=EG(pE.xz)-EG(cameraPosition.xz);vec4 v=viewMatrix*vec4(pE,1.);a=dat.y*smoothstep(${yk?'.02,.10':'.6,3.'},-v.z);c=col;gl_Position=projectionMatrix*v;gl_PointSize=min(dat.x*sc/-v.z,${yk?'760.':'420.'});}`,
    fragmentShader:`uniform sampler2D t;varying float a;varying vec3 c;void main(){float k=texture2D(t,gl_PointCoord).a*a;if(k<.003)discard;gl_FragColor=vec4(c,k);}`});
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.layers.set(1);scene.add(pts);
   const L=Array.from({length:n},()=>({l:0}));let h=0;

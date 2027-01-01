@@ -63,4 +63,12 @@ export function keyif(dt,cam,ic){const P=HV.P;if(P)for(let i=0;i<3;i++)isk[i]=Ma
  if(s.yan&&cg.visible){s.w=(s.w||0)+dt*(s.f===4?16:38);while(s.w>1){s.w--;_b.set(0,0,s.uc);cg.updateWorldMatrix(true,false);cg.localToWorld(_b);const q=MZ.t;us(_b.x,_b.y+.002,_b.z,Math.sin(q*1.1)*.022+Math.sin(q*3.1)*.010,.085+Math.random()*.02,Math.cos(q*.9)*.020+.012,2.6+Math.random()*1.4,.0050,.105,.44,1.12)}}}
 export const kapat=()=>{MZ.ac=0;MZ.hizli=0;if(SG.f>1&&SG.f<8)SG.f=8,SG.t=0;else if(SG.f===1){SG.f=0;K.visible=false}};
 /* arabanın dışında ayakta: sürücü kapısının önünde, 1.68 m */
-const _o={};export function disGoz(c,S,out){const s=Math.sin(c.h),k=Math.cos(c.h),lx=S.w+.95,lz=S.hl*.55;out.x=c.x+s*lz+k*lx;out.z=c.z+k*lz-s*lx;out.y=yer(out.x,out.z,_o).y+1.66;return out}
+const _o={};
+export function yuru(dt,c,S){const s=Math.sin(c.h),k=Math.cos(c.h);if(MZ.px===undefined||MZ.px===null){const lx=S.w+.95,lz=S.hl*.35;MZ.px=c.x+s*lz+k*lx;MZ.pz=c.z+k*lz-s*lx;MZ.vx=MZ.vz=0;MZ.ad=0}
+ let fx=MZ.jx||0,fy=MZ.jy||0;const m=Math.hypot(fx,fy);if(m>1){fx/=m;fy/=m}const y=c.h+MZ.yaw,h=1.25+1.75*Math.min(1,m)**2,tx=(Math.sin(y)*fy-Math.cos(y)*fx)*h,tz=(Math.cos(y)*fy+Math.sin(y)*fx)*h,f=1-Math.exp(-dt*9);MZ.vx+=(tx-MZ.vx)*f;MZ.vz+=(tz-MZ.vz)*f;
+ let nx=MZ.px+MZ.vx*dt,nz=MZ.pz+MZ.vz*dt;const q=yer(nx,nz,_o);if(q.su>.35||Math.hypot(nx-c.x,nz-c.z)>120){nx=MZ.px;nz=MZ.pz}
+ // arabanın içinden geçilmez: en yakın kenardan dışarı itilir
+ const dx=nx-c.x,dz=nz-c.z,lx=dx*k-dz*s,lz=dx*s+dz*k,W=S.w+.34,L=S.hl+.34;if(Math.abs(lx)<W&&Math.abs(lz)<L){const a=W-Math.abs(lx),b=L-Math.abs(lz);const ex=a<b?Math.sign(lx||1)*W:lx,ez=a<b?lz:Math.sign(lz||1)*L;nx=c.x+ex*k+ez*s;nz=c.z-ex*s+ez*k}
+ const v=Math.hypot(nx-MZ.px,nz-MZ.pz)/Math.max(dt,1e-4);MZ.px=nx;MZ.pz=nz;const o=MZ.ad;MZ.ad+=Math.min(v,4)*dt*1.28;if(Math.floor(o)!==Math.floor(MZ.ad)&&v>.4)snd.adim?.(HV.kar?2:_o.tur?1:0);const g=yer(nx,nz,_o).y;MZ.gy=MZ.gy===undefined?g:MZ.gy+(g-MZ.gy)*(1-Math.exp(-dt*12));MZ.sal=Math.sin(MZ.ad*6.2832)*.016*Math.min(1,v/1.4)}
+/* arabanın dışında: kapının önünden başlar, yürüyerek etrafında dolaşılır. Göz 1.66 m */
+export function disGoz(c,S,out){if(MZ.px===undefined||MZ.px===null)yuru(0,c,S);out.x=MZ.px;out.z=MZ.pz;out.y=(MZ.gy??yer(out.x,out.z,_o).y)+1.66+(MZ.sal||0);return out}

@@ -70,7 +70,7 @@ void main(){vec2 p=position.xz+mrk.xz;vec2 g=p/${H.toFixed(2)};ivec2 b=ivec2(flo
  q=W>.001?L/W:N0.yz;if(kod>.5&&kod<1.5)q.x-=1000.;vC=kod;vR=yo;vM=e.z;nZ=vec3(-e.x,1.,-e.y);
  float r=length(position.xz),m=1.-smoothstep(14.,${(YR-.3).toFixed(1)},r);float kr=vR>.01?(kod<.5?krOto(p,q):krKoy(p,q.x)):1.;
  vec4 t=textureLod(tIz,p/${KM}.,0.);t*=smoothstep(14.,8.,r);float d=mix(.165,.075*kr,vR)*clamp(vM,0.,1.);vec2 rp=mat2(.83,.56,-.56,.83)*p;float tm=(textureLod(tKr,rp*.061+.3,2.).z-.5)*.11*(1.-vR)*clamp(vM,0.,1.)*(1.-t.r);
- w=vec3(p.x,y+(kal(d,t)+tm)*m-(1.-m)*.05,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+ w=vec3(p.x,y+(kal(d,t)+tm)*m-(1.-m)*.05,p.y);gl_Position=EV(w);}`,
 fragmentShader:GOL+HAVA+`varying vec3 w,nZ;varying vec2 q;varying float vM,vR,vC;uniform sampler2D tN,tY2;uniform float bK,time;uniform vec4 arb;uniform vec2 arH;${KRO}${ORT}
 void main(){if(vM<.03)discard;vec3 V=cameraPosition-w;float D=length(V);V/=D;float r=length(w.xz-mrk.xz),m=1.-smoothstep(14.,${(YR-.3).toFixed(1)},r),yR=smoothstep(.3,.7,vR);
  float kr=vR>.01?(vC<.5?krOto(w.xz,q):krKoy(w.xz,q.x)):1.;kr=mix(1.,kr,yR);float d=mix(.165,.075*kr,vR)*clamp(vM,0.,1.)*m;if(d<mix(.004,.011,yR))discard;
@@ -88,7 +88,7 @@ void main(){if(vM<.03)discard;vec3 V=cameraPosition-w;float D=length(V);V/=D;flo
 ortu.frustumCulled=false;ortu.layers.set(1);ortu.visible=false;acik.add(ortu);
 
 /* ---------- Yığınlar ve çatı karı (kış ilk açılınca kurulur) ---------- */
-const karM=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{...U,...D},vertexShader:`varying vec3 w,n;void main(){w=(modelMatrix*vec4(position,1.)).xyz;n=normal;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:GOL+HAVA+`varying vec3 w,n;uniform sampler2D tN;uniform float bK,time;void main(){vec3 V=cameraPosition-w;float D=length(V);V/=D;vec3 n0=normalize(n);if(n0.y<0.)n0=-n0;vec3 kd=karDok(w.xz,D),kz=texture2D(tKz,w.xz*.5+w.y*.3).rgb;vec3 N=normalize(n0+vec3(kd.x*.6+(kz.x-.5)*.9*smoothstep(50.,6.,D),0.,kd.y*.6+(kz.y-.5)*.9*smoothstep(50.,6.,D)));vec3 c=karIsik(w,N,clamp(kd.z*.6+kz.z*.4+.05,0.,1.),gol(w+n0*.06)*bulut(tN,w.xz,time,bK),V,D);gl_FragColor=vec4(sis(c,-V,D),1.);}`});
+const karM=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{...U,...D},vertexShader:`varying vec3 w,n;void main(){w=(modelMatrix*vec4(position,1.)).xyz;n=normal;gl_Position=EV(w);}`,fragmentShader:GOL+HAVA+`varying vec3 w,n;uniform sampler2D tN;uniform float bK,time;void main(){vec3 V=cameraPosition-w;float D=length(V);V/=D;vec3 n0=normalize(n);if(n0.y<0.)n0=-n0;vec3 kd=karDok(w.xz,D),kz=texture2D(tKz,w.xz*.5+w.y*.3).rgb;vec3 N=normalize(n0+vec3(kd.x*.6+(kz.x-.5)*.9*smoothstep(50.,6.,D),0.,kd.y*.6+(kz.y-.5)*.9*smoothstep(50.,6.,D)));vec3 c=karIsik(w,N,clamp(kd.z*.6+kz.z*.4+.05,0.,1.),gol(w+n0*.06)*bulut(tN,w.xz,time,bK),V,D);gl_FragColor=vec4(sis(c,-V,D),1.);}`});
 const kisG=new THREE.Group();acik.add(kisG);let kuruldu=false;const PAR=[];
 function serit(n,ad,nok,rows){const P=[],I=[],m=rows.length,G=[];for(let i=0;i<=n;i++){const[p,t]=nok(i);for(const l of rows){const x=p.x-t.z*l,z=p.z+t.x*l;yer(x,z,_o);const h=_o.yig||0;P.push(x,_o.y-(h<.03?.10:0),z);G.push(h)}}
  for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+m;if(Math.max(G[a],G[b],G[a+1],G[b+1])<.03)continue;I.push(a,a+1,b,b,a+1,b+1)}if(!I.length)return;
