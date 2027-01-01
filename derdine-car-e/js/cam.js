@@ -4,10 +4,16 @@ import {Su} from './su.js';
 const base=new URL('../m/',import.meta.url).href,TL=new THREE.TextureLoader(),V3=THREE.Vector3;
 const dk=f=>{const t=TL.load(base+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
 /* ortak durum: ph silecek evresi, ac silecek çalışıyor, tp tur süresi, bir kenarda biriken kar, bz buz, isk lambanın rengi, ort ortam ışığı */
-export const C={yg:{value:0},kr:{value:0},ph:{value:0},ac:{value:0},tp:{value:1.3},bk:{value:0},bir:{value:0},bz:{value:0},ruz:{value:0},ort:{value:new THREE.Color(.3,.3,.3)},isk:{value:new THREE.Color(0,0,0)},tKz:{value:null},tBz:{value:null},tKup:UU.tKup,kupK:UU.kupK,time:UU.time,pv:{value:new THREE.Vector4(.70,-.08,.30,-.08)},sv:{value:new THREE.Vector4(.15,.985,2.95,2.75)},ters:{value:0},asp:{value:1.9},yb:{value:.9}};
+export const C={yg:{value:0},kr:{value:0},ph:{value:0},ac:{value:0},tp:{value:1.3},bk:{value:0},bir:{value:0},bz:{value:0},ruz:{value:0},ort:{value:new THREE.Color(.3,.3,.3)},isk:{value:new THREE.Color(0,0,0)},tKz:{value:null},tBz:{value:null},tKup:UU.tKup,kupK:UU.kupK,time:UU.time,pv:{value:new THREE.Vector4(.70,-.08,.30,-.08)},sv:{value:new THREE.Vector4(.15,.985,2.95,2.75)},ters:{value:0},asp:{value:1.9},yb:{value:.9},kap:{value:0},kdis:{value:0},ton:{value:0}};
+/* camda biriken kar: silecek kapalıyken ön cam kapanır, silecek çalışınca süpürülür; inen yan camın karı fitilde sıyrılır. dis: dışarıdan görünen cam için [ön, çevre, sol, sağ] */
+export const KC={dis:{value:new THREE.Vector4()},tem:[1,1]};
+export const karSifirla=k=>{C.kap.value=C.kdis.value=0;C.ton.value=0;KC.tem=[1,1];KC.dis.value.set(0,k?.5:0,k?.5:0,k?.5:0)};
+export function karCam(dt,k,ac,v,cam){const h=1-.55*clamp(v/26,0,1);if(ac){C.ton.value+=dt;if(C.ton.value>3.4)C.kap.value=0;C.kdis.value=Math.max(0,C.kdis.value-dt*.03)}else{if(C.ton.value>0&&C.ton.value<3.4&&C.kap.value>0)C.kap.value*=.5;C.ton.value=0;const a=dt*(k>.02?(.010+.026*k)*h:0);C.kap.value=Math.min(1,C.kap.value+a);C.kdis.value=Math.min(1,Math.max(C.kdis.value+a,C.kap.value))}
+ for(const i of[0,1]){if(cam[i]>.01)KC.tem[i]=Math.min(KC.tem[i],Math.max(0,1-cam[i]*1.25));else if(k>.02)KC.tem[i]=Math.min(1,KC.tem[i]+dt*.010*k);for(const q of['bir','bz'])yanK[i].uniforms[q].value=C[q].value*KC.tem[i]}
+ const b=C.bir.value;KC.dis.value.set(C.kap.value,b,b*KC.tem[0],b*KC.tem[1])}
 const yukle=()=>{if(C.tKz.value)return;C.tKz.value=dk('kar2.jpg');C.tBz.value=dk('buz.jpg')};
 const FS=`
-varying vec2 u;varying vec3 wv,vT;varying float vK;uniform sampler2D tA,tB;uniform vec4 pv,sv;uniform float ters,asp,yb;uniform float yg,kr,ph,ac,tp,bk,bir,bz,ruz,time,kupK;uniform vec3 ort,isk;uniform vec2 sz;uniform sampler2D tKz,tBz;uniform samplerCube tKup;
+varying vec2 u;varying vec3 wv,vT;varying float vK;uniform sampler2D tA,tB;uniform vec4 pv,sv;uniform float ters,asp,yb;uniform float kap,kdis,ton,yg,kr,ph,ac,tp,bk,bir,bz,ruz,time,kupK;uniform vec3 ort,isk;uniform vec2 sz;uniform sampler2D tKz,tBz;uniform samplerCube tKup;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 /* sileceğin bu noktadan son geçişinden beri kaç saniye geçti; dis: süpürülen yerin dışına uzaklık (metre) */
@@ -45,6 +51,10 @@ void main(){vec3 D=normalize(wv),rt=normalize(cross(D,vec3(0.,1.,0.))),up=cross(
   vec3 b=texture2D(tBz,m*1.55).rgb,b2=texture2D(tBz,m.yx*3.3+.2).rgb;float bk=smoothstep(.02,1.,en*1.15+.10*(1.-smoothstep(.0,.35,kd)));
   float buz=clamp((b.r*1.5+b2.r*.7)*bk*bk*1.6+bk*bk*bk*.42*(.5+b.g),0.,1.)*bz*min(1.,gec*.8);vec3 bc=(ort*1.55+isk*.5+dot(isk,vec3(.13)))*(.55+.75*b.r+.25*b2.b);c=mix(c,bc,buz*(1.-A*.3));A=max(A,buz*.80);
   float es=1.20-bir*KP,ko=smoothstep(es,es+.16,yk*.62+en*.75);ko*=step(.001,en);vec2 kg=(kz.xy-.5)*1.4+(k2.xy-.5)*.8;float kis=smoothstep(es,es+.45,yk*.62+en*.75);vec3 kc=(ort*(1.10+.55*kg.y)+vec3(dot(isk,vec3(.4)))*.35+isk*(.22+.5*kg.x))*mix(1.25,.55,kis)*(.72+.5*yk);c=mix(c,kc,ko);A=max(A,ko*.985);}
+#ifdef ON
+ // silecek kapalıyken bütün cama biriken kar: önce öbek öbek, sonra tamamen; içeriden ışığı süzer
+ {float kv=dis>0.?kdis:(ton>.0&&gec<ton?0.:kap);if(kv>.005){vec3 z1=texture2D(tKz,m*1.7+.2).rgb,z2=texture2D(tKz,m*5.3+.6).rgb,z0=texture2D(tKz,m*.42+.5).rgb;float n=z0.z*.40+z1.z*.38+z2.z*.22,es=1.02-1.30*kv,ko=smoothstep(es,es+.20,n*.80+.20*(1.-u.y)+.10*smoothstep(.25,.0,kd));float kal=smoothstep(.35,1.,kv)*(.55+.45*n);vec3 kc=ort*(1.22+.42*((z1.x-.5)+(z2.y-.5)))*mix(1.15,.60,kal)+(isk*.20+vec3(dot(isk,vec3(.12))))*(.6+.8*z2.z);c=mix(c,kc,ko);A=max(A,ko*mix(.80,.992,kal));}}
+#endif
  // torpidonun cama vuran soluk aksi
  {float y=smoothstep(.55,.0,u.y);c=mix(c,(ort*.35+isk*.5),(1.-A)*.0);A=max(A,.0);c+=0.*y;}
 #ifdef ON
@@ -63,7 +73,7 @@ vT=normalize((modelMatrix*vec4(-1.,0.,0.,0.)).xyz);vK=0.;
 vT=normalize((modelMatrix*vec4(0.,0.,1.,0.)).xyz);vK=isk.z*.25;
 #endif
 vec4 w=modelMatrix*vec4(position,1.);wv=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:FS});
-export const onM=mat(1,1.45,.80),yanM=mat(0,1.15,.42);
+export const onM=mat(1,1.45,.80),yanM=mat(0,1.15,.42),yanK=[0,1].map(()=>{const m=mat(0,1.15,.42);for(const k of['tA','tB','sz'])m.uniforms[k]=yanM.uniforms[k];m.uniforms.bir={value:0};m.uniforms.bz={value:0};return m});
 /* su hesabı: yalnız içeriden bakarken ve yağmurda çalışır */
 let SO=null,SY=null;export const KOL={o:null,esk:[]};
 export function suAdim(dt,yg,v,kol,on=true){if(yg<.01||!on){if(yg<.01&&SO){SO.bos=SY.bos=true}return}if(!SO){SO=new Su(1.45,.80,2048,false);SY=new Su(1.28,.56,1536,true)}const z=onM.uniforms.sz.value;if(Math.abs(SO.w-z.x)>.03||Math.abs(SO.h-z.y)>.03){SO.w=z.x;SO.h=z.y;for(const l of[SO.la,SO.lb])l.M.material.uniforms.sz.value.set(z.x,z.y);SO.bos=true}
@@ -102,3 +112,18 @@ export function nazar(ic){const g=new THREE.Group();g.scale.setScalar(.84);const
   for(const[y,r,m]of[[-.079,.0042,be],[-.0865,.0036,mv],[-.1385,.0036,mv],[-.146,.0046,be]])ekle(new THREE.SphereGeometry(r,16,12),m,y);ekle(new THREE.TorusGeometry(.0033,.0008,8,20),al,-.0915);
   for(let i=0;i<11;i++){const a=i/11*6.283;ekle(new THREE.CylinderGeometry(.0009,.0013,.030,5).translate(Math.cos(a)*.0022,-.015,Math.sin(a)*.0022),ip,-.150)}
   const st={x:0,z:0,vx:0,vz:0,y:.25,vy:0};g.userData.sal=(ax,ay,dt)=>{dt=Math.min(dt,.033);const w=82;st.vz+=(-w*(st.z-clamp(-ay/9.8*.95,-.8,.8))-1.5*st.vz)*dt;st.vx+=(-w*(st.x-clamp(ax/9.8*.95,-.7,.7))-1.5*st.vx)*dt;st.z+=st.vz*dt;st.x+=st.vx*dt;st.vy+=(-9*(st.y-.25)-.6*st.vy+st.vz*.8)*dt;st.y+=st.vy*dt;s.rotation.set(st.x,0,st.z);s.children.forEach((q,i)=>{if(i)q.rotation.y=st.y*(i===1?1:.6)})};return g}
+
+/* ---------- Tofaş süsleri: aynada nazar boncuğu, kehribar tespih ve araba kokusu; her biri kendi ağırlığınca sallanır ---------- */
+const sarkac=(s,w,son,el)=>{const st={x:0,z:0,vx:0,vz:0,y:.15,vy:0};return(ax,ay,dt)=>{dt=Math.min(dt,.033);st.vz+=(-w*(st.z-clamp(-ay/9.8*.95,-.8,.8))-son*st.vz)*dt;st.vx+=(-w*(st.x-clamp(ax/9.8*.95,-.7,.7))-son*st.vx)*dt;st.z+=st.vz*dt;st.x+=st.vx*dt;st.vy+=(-7*(st.y-.15)-.6*st.vy+st.vz*el)*dt;st.y+=st.vy*dt;s.rotation.set(st.x,st.y,st.z)}};
+const par=(G,m,s,x=0,y=0,z=0)=>{const n=G.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++){a[i*4]=.78;a[i*4+1]=.30}G.setAttribute('isk',new THREE.BufferAttribute(a,4));const q=new THREE.Mesh(G,m);q.position.set(x,y,z);s.add(q);return q};
+function tespih(ic){const g=new THREE.Group(),s=new THREE.Group();g.add(s);const am=ic({color:0xb4560c,roughness:.12,clearcoat:1,clearcoatRoughness:.03,emissive:0x3a1200,emissiveIntensity:.35},1),gm=ic({color:0xd6d9dc,roughness:.18,metalness:1}),ip=ic({color:0x5a1410,roughness:.85}),K=[];
+ // ip iki yandan iner, altta imamede birleşir
+ const n=33,P=t=>{const u=t*2-1,w=Math.abs(u);return new V3(Math.sign(u)*(.003+.030*Math.pow(Math.sin(Math.PI*Math.pow(1-w,.72)),.85)*(w<.999?1:0))*Math.min(1,w*3.2),-.006-.142*(1-Math.pow(w,1.35)),.002*Math.sin(t*9))};const C=new THREE.CatmullRomCurve3(Array.from({length:60},(_,i)=>P(i/59)));par(new THREE.TubeGeometry(C,90,.0007,5),ip,s);par(new THREE.CylinderGeometry(.0007,.0007,.032,5).translate(0,.010,0),ip,s);
+ const pt=C.getSpacedPoints(n);for(let i=0;i<=n;i++){const q=pt[i],b=(i===11||i===22);par(new THREE.SphereGeometry(b?.0030:.0041,14,10).scale(1,b?.6:1.12,1),b?gm:am,s,q.x,q.y,q.z)}
+ const y0=-.150;par(new THREE.LatheGeometry([[.0018,0],[.0034,-.003],[.0026,-.010],[.0040,-.016],[.0022,-.026],[.0030,-.029],[0,-.030]].map(p=>new THREE.Vector2(...p)),18),am,s,0,y0);par(new THREE.SphereGeometry(.0032,12,8),gm,s,0,y0-.033);
+ for(let i=0;i<22;i++){const a=i/22*6.283,r=.0016+.0012*(i%3)/2;par(new THREE.CylinderGeometry(.0005,.0008,.034,4).translate(0,-.017,0).rotateX(Math.sin(a)*.10).rotateZ(-Math.cos(a)*.10),ip,s,Math.cos(a)*r,y0-.035,Math.sin(a)*r)}
+ g.userData.sal=sarkac(s,58,1.1,.7);return g}
+function koku(ic){const g=new THREE.Group(),s=new THREE.Group();g.add(s);const t=canvasTex(256,384,(c,w,h)=>{const l=c.createLinearGradient(0,0,0,h);l.addColorStop(0,'#1f7a46');l.addColorStop(1,'#0e4a2a');c.fillStyle=l;c.fillRect(0,0,w,h);c.strokeStyle='rgba(210,240,190,.55)';c.lineWidth=4;c.beginPath();c.moveTo(w/2,20);c.lineTo(w/2,h-14);for(let i=0;i<7;i++){const y=70+i*40;for(const q of[-1,1]){c.moveTo(w/2,y+24);c.quadraticCurveTo(w/2+q*50,y+6,w/2+q*88,y-16)}}c.stroke();c.fillStyle='rgba(244,240,220,.96)';c.beginPath();c.roundRect(34,172,w-68,84,12);c.fill();c.fillStyle='#14502e';c.textAlign='center';c.textBaseline='middle';c.font='800 40px "Saira Condensed",sans-serif';c.fillText('ERTAŞ',w/2,198);c.font='600 27px "Saira Condensed",sans-serif';c.fillText('okaliptüs',w/2,234)}),kg=ic({map:t,roughness:.75}),ip=ic({color:0xf0ead8,roughness:.9});
+ const S=new THREE.Shape();S.moveTo(0,.036);S.bezierCurveTo(.026,.020,.027,-.014,0,-.038);S.bezierCurveTo(-.027,-.014,-.026,.020,0,.036);const G=new THREE.ExtrudeGeometry(S,{depth:.0016,bevelEnabled:false,curveSegments:24}),p=G.attributes.position,u=G.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.5-p.getX(i)/.052,.5+p.getY(i)/.076);par(G.rotateY(0),kg,s,0,-.098);par(new THREE.CylinderGeometry(.0006,.0006,.064,5).translate(0,-.032,0),ip,s);
+ g.userData.sal=sarkac(s,95,1.9,1.5);return g}
+export function susler(ic){const g=new THREE.Group(),a=nazar(ic),b=tespih(ic),c=koku(ic);a.position.x=.060;b.position.x=-.002;c.position.x=-.070;g.add(a,b,c);const L=[a,b,c];g.userData.sal=(x,y,dt)=>{for(const q of L)q.userData.sal(x,y,dt)};return g}
