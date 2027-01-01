@@ -18,7 +18,7 @@ export function tune(S,c={},wet=true){
     a,b,L,hc,tw:S.w*1.72,drive:S.drive,fd:S.drive==='f'?1:S.drive==='a'?.40:0,lsd:S.drive==='f'?.18:ty===3?.95:.45,
     mu:road[2]*g,gF:g*(ty===3?1.05:1),gR:g*(ty===3?.92:1.07),lock:ty===3?.82:.68,
     brake:1.05+.16*br,df:(.35+.35*(c.spoyler>=3)+.2*(c.onKit===2))*(S.df||1),cd:.40*(S.cd||1),
-    soft:[1.35,1,.62][su]*low*(S.sway||1),stiff:[.85,1,1.35][su],rollF:[.50,.54,.57][su]+(S.drive==='f'?-.05:0),drift:!!S.drift,shiftT:[.24,.19,.15,.11][eng]}}
+    soft:[1.35,1,.62][su]*low*(S.sway||1),stiff:[.85,1,1.35][su],rollF:[.50,.54,.57][su]+(S.drive==='f'?-.05:0),sus:SUS[S.id],sway:S.sway||1,drift:!!S.drift,shiftT:[.24,.19,.15,.11][eng]}}
 
 export const newState=()=>({x:0,z:0,h:0,vx:0,vy:0,r:0,d:0,ax:0,ay:0,gear:1,rpm:.13,cut:0,spin:0,lock:0,beta:0,boost:0,
   w:[0,0,0,0],sl:[0,0,0,0],fz:[0,0,0,0],p:0,pv:0,q:0,qv:0,y:0,yv:0,sf:0,sr:0,shifted:0,dr:0,ds:0,bt:0,bv:0,rt:0,say:0,abs:0,tc:0,surf:1,load:0});
@@ -119,12 +119,21 @@ function sub(c,T,i,dt,as,manual){
   if(c.dr>.05){const z=c.dr*(.14+Math.abs(c.bt)*.75);c.sl[2]=Math.max(c.sl[2],z);c.sl[3]=Math.max(c.sl[3],z);if(g)c.spin=Math.max(c.spin,z*1.1);const wr=v/R*(1+(g?.30:.02)*c.dr);w[2]=lerp(w[2],wr,.25*c.dr);w[3]=lerp(w[3],wr,.25*c.dr)}
   c.h+=c.r*dt;const s=Math.sin(c.h),k=Math.cos(c.h);c.x+=(s*c.vx+k*c.vy)*dt;c.z+=(k*c.vx-s*c.vy)*dt}
 
-/* Gövde yaylanması: gerçek araba gibi g başına 1-1,5 derece. Hafif kırmada kıpırdamaz, bırakınca salınmadan oturur */
-const olu=(x,e)=>Math.sign(x)*Math.max(0,Math.abs(x)-e);
+/* Süspansiyon: her arabanın gövdesi kendi yay sıklığı ve amortisörüyle çalışır.
+   [yay sıklığı Hz, sönüm oranı, yatma °/g, dalma °/g]. Konforlu binek 1-1,3 Hz ve 0,25-0,35 sönüm; sert spor 1,6-1,9 Hz ve 0,4-0,45; yarış 2,8 Hz üstü ve 0,65-0,70 */
+const SUS={rs5:[1.65,.43,2.7,1.2],rs7:[1.45,.40,3.0,1.3],a8:[1.12,.32,4.0,1.7],e92:[1.70,.42,2.7,1.2],g80:[1.80,.44,2.5,1.1],e36:[1.55,.38,3.2,1.5],stw:[2.8,.67,1.4,.6],gtr:[3.0,.68,1.3,.55],mus65:[1.25,.25,5.0,2.2],mustang65:[1.15,.24,5.4,2.4],raptor:[1.15,.33,5.4,2.3],ltd:[1.0,.22,6.4,2.8],
+ bri:[1.25,.32,5.2,2.0],g63:[1.35,.35,4.8,1.9],a45:[1.70,.42,2.8,1.3],e190:[1.48,.37,3.2,1.5],e50:[1.28,.34,3.8,1.6],may:[1.08,.31,4.1,1.8],v6:[1.50,.40,2.4,1.0],eqc:[1.30,.34,3.6,1.5],sl:[1.20,.26,4.6,2.0],gt3:[3.2,.69,1.1,.5],w13:[4.6,.70,.45,.25],cos:[1.80,.42,2.8,1.4],uno:[1.45,.30,4.2,2.0],spi:[1.30,.27,4.2,1.9],f500:[1.40,.26,4.8,2.2],p301:[1.30,.30,4.6,1.9],dogan:[1.55,.28,4.0,1.9]};
+/* asfaltın kendi dalgası: gerçek otoyol gibi uzun dalgalar birkaç milimetre, kısalar onda biri. [dalga boyu m, yükseklik mm] */
+const DAL=[[2.3,.22],[3.7,.42],[6.1,.75],[9.7,1.25],[15.7,1.4],[27.1,1.8]];
+const yuzey=(s,f)=>{let y=0;for(let i=0;i<6;i++)y+=DAL[i][1]*Math.sin(s*6.2832/DAL[i][0]+f*(i+1)*1.7+i*2.1);return y*.001};
+const DR=Math.PI/180,HAF=.66;      // gerçek değerlerin üçte ikisi: hissedilir ama sallamaz
 export function spring(c,T,dt,rough=0){
-  const w=9.5*Math.sqrt(T.stiff),n=Math.max(1,Math.ceil(dt/.006)),h=dt/n,v=Math.abs(c.vx),f=1-Math.exp(-dt*7);c.axs=lerp(c.axs||0,c.ax,f);c.ays=lerp(c.ays||0,c.ay,f);
-  const tp=clamp(-olu(c.axs,.5)*.0030*T.soft,-.032,.036),tr=clamp(olu(c.ays,1.2)*.0027*T.soft,-.038,.038);
-  c.yv+=(Math.random()-.5)*(v*.0016+rough*.20);c.pv+=(Math.random()-.5)*(v*.0004+rough*.035);c.qv+=(Math.random()-.5)*rough*.03;
-  for(let i=0;i<n;i++){c.pv+=(w*w*(tp-c.p)-2*.92*w*c.pv)*h;c.p+=c.pv*h;c.qv+=(w*w*(tr-c.q)-2*1.0*w*c.qv)*h;c.q+=c.qv*h;
-    c.yv+=(-170*c.y-17*c.yv)*h;c.y+=c.yv*h}
-  c.y=clamp(c.y,-.07,.05);if(Math.abs(c.p)>.055){c.p=Math.sign(c.p)*.055;c.pv*=-.2}if(Math.abs(c.q)>.075){c.q=Math.sign(c.q)*.075;c.qv*=-.2}}
+  const [f0,z0,ry,rd]=T.sus||[1.35,.36,3.6,1.5],w0=f0*6.2832*Math.sqrt(T.stiff||1),v=Math.abs(c.vx),L=T.L||2.6,sf=(T.soft||1)/(T.sway||1),n=Math.max(1,Math.ceil(dt/.0045)),h=dt/n,f=1-Math.exp(-dt*11);
+  c.axs=lerp(c.axs||0,c.ax,f);c.ays=lerp(c.ays||0,c.ay,f);const gx=clamp(c.axs/G,-1.3,1.3),gy=clamp(c.ays/G,-1.5,1.5);
+  const tp=-gx*rd*DR*HAF*sf,tr=gy*ry*DR*HAF*sf/Math.max(.8,T.stiff||1),ka=Math.min(1,v/6)*(1+rough*5.5);
+  const wy=w0,wp=w0*1.08,wq=w0*1.22,zy=z0,zp=z0*1.10,zq=Math.min(.75,z0*1.20);
+  if(rough){c.yv+=(Math.random()-.5)*rough*.13;c.pv+=(Math.random()-.5)*rough*.030;c.qv+=(Math.random()-.5)*rough*.030}
+  let s=c.sy||0;for(let i=0;i<n;i++){s+=v*h;const a=yuzey(s+L,0)*ka,b=yuzey(s,0)*ka,d=(yuzey(s+L*.5,.9)-yuzey(s+L*.5,2.3))*.30*ka,ry_=(a+b)/2,rp=(b-a)/L,rq=d/1.5,k=1/h;
+    const vy=c.r0y===undefined?0:(ry_-c.r0y)*k,vp=c.r0p===undefined?0:(rp-c.r0p)*k,vq=c.r0q===undefined?0:(rq-c.r0q)*k;c.r0y=ry_;c.r0p=rp;c.r0q=rq;
+    c.yv+=(wy*wy*(ry_-c.y)+2*zy*wy*(vy-c.yv))*h;c.y+=c.yv*h;c.pv+=(wp*wp*(tp+rp-c.p)+2*zp*wp*(vp-c.pv))*h;c.p+=c.pv*h;c.qv+=(wq*wq*(tr+rq-c.q)+2*zq*wq*(vq-c.qv))*h;c.q+=c.qv*h}
+  c.sy=s%5e4;c.y=clamp(c.y,-.06,.045);if(Math.abs(c.p)>.055){c.p=Math.sign(c.p)*.055;c.pv*=-.2}if(Math.abs(c.q)>.085){c.q=Math.sign(c.q)*.085;c.qv*=-.2}}

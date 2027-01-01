@@ -6,6 +6,8 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+// tek bir bozuk (sonsuz/aşırı) pikselin parlayıp ekranda beyaz leke yapmasını önler
+if(!THREE.ShaderChunk.opaque_fragment.includes('isnan'))THREE.ShaderChunk.opaque_fragment+='\nif(any(isnan(gl_FragColor.rgb))||any(isinf(gl_FragColor.rgb)))gl_FragColor.rgb=vec3(0.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(24.));\n';
 
 /* ---------- Ayarlar ---------- */
 const HW=7;             // yolun yarı genişliği (m)
