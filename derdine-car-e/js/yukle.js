@@ -1,5 +1,5 @@
 // Dosya yükleyici: sıkıştırılmış modelleri açar, bir kez ineni telefonda saklar, sırayla ön yükleme yapar
-const base=new URL('../m/',import.meta.url).href,DEPO='dc-15';let depo=null,bozuk=false;
+const base=new URL('../m/',import.meta.url).href,DEPO='dc-17';let depo=null,bozuk=false;
 const ac=async()=>{if(bozuk||typeof caches==='undefined')return null;try{return depo||=await caches.open(DEPO)}catch{bozuk=true;return null}};
 try{caches.keys().then(L=>L.forEach(k=>{if(k.startsWith('dc-')&&k!==DEPO)caches.delete(k)})).catch(()=>{})}catch{}
 async function ham(f){const u=base+f,d=await ac();if(d)try{const r=await d.match(u);if(r)return await r.arrayBuffer()}catch{}
