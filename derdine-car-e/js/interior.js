@@ -155,7 +155,7 @@ let bek=0,evre=0;export const camSifirla=(kis,agir)=>{CM.bir.value=kis?(agir?.70
 function havaCam(c,dt,o,d){const y=o.rain||0,k=o.kar||0,v=Math.abs(c.vx),m=o.sil||0;CM.yg.value=y;CM.kr.value=k;CM.ruz.value=clamp(v/32,0,1.3);CM.ort.value.copy(o.ort);CM.isk.value.copy(o.isk);
   const ist=m===0?(y>.02||k>.02):m>1,ara=m===3?0:m===2?1.6:y>.02?0:k>.6?.9:2.2;CM.tp.value+=((m===3?.95:y>.02?1.30-.25*clamp(v/40,0,1):1.55)-CM.tp.value)*Math.min(1,dt*2);
   const p=CM.ph;if(p.value>0||ist&&bek>=ara){const e=p.value;p.value+=dt/CM.tp.value;bek=0;if(e<.5&&p.value>=.5||p.value>=1)o.ses?.(p.value>=1?1:0);if(p.value>=1){p.value=ist&&ara<.05?p.value-1:0}CM.ac.value=1}else{bek+=dt;if(bek>30)CM.ac.value=0}CM.bk.value=bek;
-  const hb=k>0?(k>.6?.92:.62):0;CM.bir.value+=(hb-CM.bir.value)*Math.min(1,dt*(k>0?.012:.05));CM.bz.value+=((k>0?.62:0)-CM.bz.value)*Math.min(1,dt*.012);
+  const hb=k>0?(k>.6?.92:.62):0;CM.bir.value+=(hb-CM.bir.value)*Math.min(1,dt*(k>0?.012:.05));CM.bz.value+=(Math.max(k>0?.45:0,[0,.25,.62,.95][o.soguk||0])-CM.bz.value)*Math.min(1,dt*.012);
   if(d.sil)d.sil.userData.kur(p.value);if(d.naz&&d.naz.visible)d.naz.children[0].parent.userData.sal(c.ax+Math.sin(CM.time.value*7.3)*.25*Math.min(1,v/15),c.ay+Math.sin(CM.time.value*9.1)*.3*Math.min(1,v/15),dt)}
 const F=(g,w,s)=>g.font=`${w} ${s}px "Saira Condensed",sans-serif`;
 function surucu(c,T,o){const g=E1.x,W=1024,H=384;g.fillStyle='#040507';g.fillRect(0,0,W,H);const gr=g.createRadialGradient(512,470,60,512,470,520);gr.addColorStop(0,KR[cur.userData.S.id][6][2]>1?'rgba(20,80,190,.34)':'rgba(190,30,22,.30)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
