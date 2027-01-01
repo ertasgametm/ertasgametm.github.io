@@ -98,7 +98,7 @@ void main(){
   float a=abs(q.x),e=fwidth(q.x)+.01;float inT=smoothstep(tun.x-3.,tun.x+3.,q.y)*smoothstep(tun.y+3.,tun.y-3.,q.y);puddle*=1.-.75*inT;
   float jw=fwidth(q.y);float jn=abs(mod(q.y,7.5)-3.75);alb*=1.-.55*smoothstep(jw+.05,0.,jn-.03)*smoothstep(1.2,.2,jw);
   float pt=step(.62,texture2D(tN,floor(vec2(q.x/3.5,q.y/11.))*.173+.09).r);alb*=1.-.22*pt; // yama asfalt
-  float lane=exp(-pow((a-2.2)/1.3,2.));alb*=1.-.28*lane;puddle*=1.-.45*lane;
+  float lane=exp(-(((a-2.2)/1.3)*((a-2.2)/1.3)));alb*=1.-.28*lane;puddle*=1.-.45*lane;
   float edge=smoothstep(e,0.,abs(a-6.55)-.08);
   float dash=smoothstep(e,0.,abs(a-2.35)-.06)*step(mod(q.y,12.),4.);
   float paint=max(edge,dash)*(.55+.45*n3.b);
@@ -109,7 +109,7 @@ void main(){
   for(int i=0;i<6;i++){float g=-8.-float(i)*8.;float sx=mod(float(i),2.)<.5?-2.6:2.6;float dx=abs(q.x-sx),dy=st-g; // ızgara yerleri
     if((abs(dy-2.7)<.08&&dx<1.35)||(abs(dx-1.35)<.07&&dy>1.2&&dy<2.7))alb=vec3(.42);}
   lamp+=pool(q,-1.,0.)*1.25+pool(q,1.,15.)*1.25;
-  LT=inT;lamp=mix(lamp,.85+.75*pow(.5+.5*cos(q.y*.7854),2.),inT);
+  LT=inT;lamp=mix(lamp,.85+.75*((.5+.5*cos(q.y*.7854))*(.5+.5*cos(q.y*.7854))),inT);
 #endif
   vec2 to=w.xz-hp.xz;float hl=length(to);float ca=dot(to/max(hl,.01),hd);
   float head=smoothstep(.80,.985,ca)*exp(-hl*.030)*smoothstep(1.5,5.,hl)*2.3;
@@ -126,9 +126,9 @@ void main(){
   for(int i=0;i<8;i++){float t=(float(i)+j)/8.*2.-1.;float g=exp(-t*t*2.2);
     vec2 c=uv+vec2((j-.5)*.012*(1.-puddle),t*str);ref+=min(texture2D(tR,c).rgb,vec3(7.))*g;tw+=g;}
   ref/=tw;
-  float fr=.045+.955*pow(1.-max(V.y,0.),4.2);
+  float fr=.045+.955*pow(max(1.-max(V.y,0.),0.),4.2);
   vec3 col=lit*(1.-.35*puddle)+ref*fr*mix(mix(.16,.72,wetK),1.12,puddle);
-  float fg=1.-exp(-pow(D*${FOGD},2.));
+  float fg=1.-exp(-((D*${FOGD})*(D*${FOGD})));
   gl_FragColor=vec4(mix(col,fogC,fg),1.);
 }`});
 const road=new THREE.Mesh(ribbon([-WALL,-3,0,3,WALL].map(x=>[x,0,0])),wet(true));
@@ -194,7 +194,7 @@ void main(){vec3 c=mix(vec3(.010,.012,.016),vec3(.026,.023,.021),id);
   if(w.y<fh){float sh=step(.35,h(vec3(floor(u/7.),s,5.)));vec3 sc=h(vec3(floor(u/7.),s,6.))<.6?vec3(1.,.82,.6):vec3(.7,.85,1.);c+=mix(vec3(.10,.08,.06),sc*sh*.34,far)*smoothstep(.10,.2,f.y)*smoothstep(.92,.8,f.y)*smoothstep(.03,.06,fract(u/7.));}
   c+=vec3(.035,.032,.028)*exp(-w.y*.12);
  }else c*=.6;
- float D=length(cameraPosition-w);gl_FragColor=vec4(mix(c,fogC*(1.+.9*exp(-w.y*.02)),1.-exp(-pow(D*${FOGD}*.72,2.))),1.);}`});
+ float D=length(cameraPosition-w);gl_FragColor=vec4(mix(c,fogC*(1.+.9*exp(-w.y*.02)),1.-exp(-((D*${FOGD}*.72)*(D*${FOGD}*.72)))),1.);}`});
   const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),mat,list.length),m=new THREE.Matrix4();
   list.forEach((b,i)=>{m.makeScale(b[2],b[4],b[3]).setPosition(b[0],0,b[1]);im.setMatrixAt(i,m)});im.frustumCulled=false;scene.add(im);
   // yüksek binalarda uçak ikaz ışığı
@@ -205,7 +205,7 @@ void main(){vec3 c=mix(vec3(.010,.012,.016),vec3(.026,.023,.021),id);
   vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec3 d;uniform sampler2D tN;uniform vec3 fogC;void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec2 p=v.xz/(y+.22);
   float c=texture2D(tN,p*.055).r*.65+texture2D(tN,p*.17+.3).r*.35;
-  vec3 col=mix(fogC*1.9,vec3(.006,.009,.017),pow(y,.45));col+=vec3(.030,.026,.030)*smoothstep(.42,.75,c)*(1.-y*.7);gl_FragColor=vec4(col,1.);}`}));
+  vec3 col=mix(fogC*1.9,vec3(.006,.009,.017),pow(max(y,0.),.45));col+=vec3(.030,.026,.030)*smoothstep(.42,.75,c)*(1.-y*.7);gl_FragColor=vec4(col,1.);}`}));
   sky.renderOrder=-1;scene.add(sky);scene.userData.sky=sky}
 
 /* ---------- Tribün ve başlangıç kapısı ---------- */
