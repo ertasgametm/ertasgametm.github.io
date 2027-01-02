@@ -97,7 +97,7 @@ function ekle(g){const m=new THREE.Mesh(g,karM);m.layers.set(1);kisG.add(m);bol(
 function kur(){kuruldu=true;const a=new THREE.Vector3(),t=new THREE.Vector3(),ks=3,R1=[-1.45,-1.0,-.6,-.15,.35,.9,1.5,2.3,3.6].map(v=>v+HRW);
  for(const s of[-1,1])serit(HN*ks,1,i=>{const k=Math.floor(i/ks)%HN,f=i/ks-Math.floor(i/ks),b=(k+1)%HN;return[a.copy(hp[k]).lerp(hp[b],f),t.copy(ht[k]).lerp(ht[b],f)]},s>0?R1:R1.map(v=>-v).reverse());
  const R2=[3.7,4.05,4.4,4.8,5.3,5.8,6.5];for(const y of YOL2){const n=(y.kp?y.N:y.N-1);for(const s of[-1,1])serit(n*4,1,i=>{const k=Math.floor(i/4)%y.N,f=i/4-Math.floor(i/4),b=y.kp?(k+1)%y.N:Math.min(y.N-1,k+1);return[a.copy(y.p[k]).lerp(y.p[b],f),t.copy(y.t[k]).lerp(y.t[b],f)]},s>0?R2:R2.map(v=>-v).reverse())}
- {const g=mergeGeometries(KCATI);g.computeVertexNormals();ekle(g)}
+ if(KCATI.length){const g=mergeGeometries(KCATI);g.computeVertexNormals();ekle(g)}
  for(const m of kisG.children)PAR.push(m)}
 /* mevsim değişince */
 export function mevsim(k){temizle();gi=1e9;kisG.visible=!!k;ortu.visible=false;if(k&&!kuruldu)kur()}

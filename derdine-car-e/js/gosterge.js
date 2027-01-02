@@ -1,7 +1,9 @@
 // Gösterge ve ekran yüzleri: her arabanın kendi kadranı. Ölçüler kabin dosyasından (metre) gelir, çizim milimetreyle yapılır
 import {clamp} from './world.js';
 const F=(g,w,s,f='"Saira Condensed",sans-serif')=>g.font=`${w} ${s}px ${f}`,RD=Math.PI/180,TAU=Math.PI*2;
-const RADYO=['Derdine FM','101,2','Yol Türküleri'];
+export const RADYO=['Derdine FM','101,2','Yol Türküleri'];
+export const radyoYaz=e=>{RADYO[0]=e?e.san:'Derdine FM';RADYO[2]=e?e.ad:'Yol Türküleri';RADYO[3]=e?(e.san+' - '+e.ad).toLocaleUpperCase('tr'):''};
+const kayan=n=>{const t=RADYO[3]+'   ',i=Math.floor(performance.now()/420)%t.length;return t.length-3<=n?RADYO[3]:(t+t).slice(i,i+n)};
 export const boyut=(E,w,h)=>{const H=Math.max(64,Math.min(1400,Math.round(1024*h/w)));if(E.c.height!==H){E.c.height=H;E.t.dispose()}return 1024/(w*1000)};
 const BIRIM={hiz:'km/h',dev:'x1000 r/min',yakit:'',isi:'°C',yag:'bar',volt:'V',turbo:'bar',yagisi:'°C',saat:''};
 const ETIK={yakit:['0','½','1'],isi:['50','90','130'],yagisi:['60','110','160'],yag:['0','4','8'],volt:['8','12','16'],turbo:['0','.5','1']};
@@ -68,7 +70,7 @@ const UI={
  audi(g,W,H,o,c){g.fillStyle='#050608';g.fillRect(0,0,W,H);['Telefon','Radyo','Müzik','Navigasyon','Araç','Ayarlar','Ses','Yardım'].forEach((t,i)=>{const x=W*(.14+(i%4)*.24),y=H*(.34+(i>>2)*.40);g.fillStyle='#15181d';g.beginPath();g.roundRect(x-W*.10,y-H*.16,W*.20,H*.33,H*.02);g.fill();g.fillStyle=['#3aa860','#c8412e','#a040c0','#2f7dea','#c89a2e','#7d8790','#d06a2a','#4a90a8'][i];g.beginPath();g.arc(x,y-H*.035,H*.070,0,TAU);g.fill();yaz(g,t,x,y+H*.11,H*.050,'#e8edf1',500)});yaz(g,o.saat,W*.97,H*.07,H*.065,'#fff',500,'right');yaz(g,o.der,W*.03,H*.07,H*.065,'#aeb7bf',500,'left')},
  ford(g,W,H,o,c){UI.ikili(g,W,H,o,c,{z:'#0b0d10'})},
  uconnect(g,W,H,o,c){g.fillStyle='#e8ece8';g.fillRect(0,0,W,H);harita(g,o,0,0,W,H*.84,'#cfe0d0');g.fillStyle='#16181b';g.fillRect(0,H*.84,W,H*.16);yaz(g,'Seçenek',W*.14,H*.92,H*.08,'#fff',600);yaz(g,'Bul',W*.42,H*.92,H*.08,'#fff',600);yaz(g,o.saat,W*.86,H*.92,H*.08,'#fff',600);g.fillStyle='#e07a1c';g.beginPath();g.roundRect(W*.03,H*.70,W*.26,H*.11,H*.02);g.fill();yaz(g,o.yer,W*.16,H*.757,H*.075,'#fff',700)},
- lcd(g,W,H,o,c,E){const k=E.c||(o.night?'#58ffae':'#3fdc8e');g.fillStyle=E.z||'#06110c';g.fillRect(0,0,W,H);yaz(g,E.yaz||'101.2',W*.06,H*.55,H*.66,k,700,'left');yaz(g,'FM1',W*.96,H*.28,H*.28,k,700,'right');yaz(g,o.saat,W*.96,H*.72,H*.34,k,700,'right')},
+ lcd(g,W,H,o,c,E){const k=E.c||(o.night?'#58ffae':'#3fdc8e');g.fillStyle=E.z||'#06110c';g.fillRect(0,0,W,H);if(RADYO[3])yaz(g,kayan(11),W*.04,H*.40,H*.40,k,700,'left');else yaz(g,E.yaz||'101.2',W*.06,H*.55,H*.66,k,700,'left');yaz(g,RADYO[3]?'':'FM1',W*.96,H*.28,H*.28,k,700,'right');yaz(g,o.saat,W*.96,H*.72,H*.34,k,700,'right')},
  kadranR(g,W,H,o){const l=yat(g,0,0,0,H,o.night?'#f0c46a':'#e8dcc0',o.night?'#c98d33':'#cfc09c');g.fillStyle=l;g.fillRect(0,0,W,H);['88','92','96','100','104','108'].forEach((v,i)=>yaz(g,v,W*(.09+i*.164),H*.25,H*.22,'#1d160c',700));['54','70','90','110','140','160'].forEach((v,i)=>yaz(g,v,W*(.09+i*.164),H*.78,H*.22,'#1d160c',700));g.strokeStyle='#1d160c';g.lineWidth=H*.016;g.beginPath();for(let i=0;i<=40;i++){const x=W*(.07+i*.0215);g.moveTo(x,H*.42);g.lineTo(x,H*(i%5?.48:.54));g.moveTo(x,H*.62);g.lineTo(x,H*(i%5?.57:.54))}g.stroke();g.fillStyle='#c4200f';g.fillRect(W*.63,H*.06,W*.012,H*.88)},
  siyahkadran(g,W,H,o){g.fillStyle='#0c0d0f';g.fillRect(0,0,W,H);const k=o.night?'#8fe0b0':'#e6e2d4';['88','92','96','100','104','108'].forEach((v,i)=>yaz(g,v,W*(.09+i*.164),H*.28,H*.26,k,600));['54','70','90','110','140','160'].forEach((v,i)=>yaz(g,v,W*(.09+i*.164),H*.76,H*.26,k,600));g.fillStyle='#d8321c';g.fillRect(W*.63,H*.08,W*.014,H*.84)},
  kapali(g,W,H){g.fillStyle=yat(g,0,0,W,H,'#3a3c44','#50525c','#3a3c44');g.fillRect(0,0,W,H)}
